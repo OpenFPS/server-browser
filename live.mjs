@@ -80,7 +80,15 @@ function startRoom(id,index,attempt=0){
     children.add(child)
     child.range=id==='quickdraw'
     if(ice)child.send({ice})
+    // Both report every two seconds. One that falls silent hangs, and a new one can take over.
+    let silent=-12
+    const watch=setInterval(()=>{
+      if(++silent<=6)return
+      console.error(id+' does not respond')
+      child.kill('SIGKILL')
+    },5000)
     child.on('message',message=>{
+      silent=0
       if(child.range&&message.ready){
         child.ready=true
         child.send({presets})
@@ -97,6 +105,7 @@ function startRoom(id,index,attempt=0){
     })
     child.on('error',err=>console.error(err.message))
     child.once('close',()=>{
+      clearInterval(watch)
       children.delete(child)
       seen.delete(id)
       for(const key of seen.keys())if(sessionMode(key)===id)seen.delete(key)
