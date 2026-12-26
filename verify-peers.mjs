@@ -47,7 +47,14 @@ try{
     for(const option of ['direct','relay']){
       const guest=await page()
       await guest.goto(invite)
-      if(option==='relay')await guest.check('#handoff')
+      if(option==='relay'){
+        await guest.check('#handoff')
+        // Only a host loads this. Becoming one must survive a slow download.
+        if(!tunnel)await guest.context().route('**/engine/nav.json',async route=>{
+          await new Promise(resolve=>setTimeout(resolve,4000))
+          await route.continue().catch(()=>{})
+        })
+      }
       await guest.click('#'+option)
       await play(guest,1)
       await guest.waitForFunction(label=>document.querySelector('#net')?.textContent.includes(label),option==='direct'?(forceTurn?'TURN':'P2P'):'Relay')
