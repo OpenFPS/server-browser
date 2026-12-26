@@ -77,3 +77,25 @@ test('TURN settings limit lifetime, allowed destinations and issuance rate',asyn
   assert.equal(calls,24)
   assert.deepEqual(await turnProvider(env,async()=>{throw Error('offline')})(),[])
 })
+
+test('public matches only ever offer the relay, with fresh credentials, or nothing',async()=>{
+  const {matchRelay}=await import('../turn.mjs')
+  const said=[],asked=[],all=['turn:turn.cloudflare.com:3478?transport=udp','turns:turn.cloudflare.com:443?transport=tcp']
+  const provide=async ttl=>{asked.push(ttl);return [{urls:all,username:'u',credential:'c'}]}
+  matchRelay(true,x=>said.push(x),{},provide)()
+  await new Promise(setImmediate)
+  assert.deepEqual(said,[],'stopped before the answer came')
+  const stop=matchRelay(true,x=>said.push(x),{},provide)
+  await new Promise(setImmediate)
+  assert.deepEqual(said,[{iceServers:[{urls:[all[0]],username:'u',credential:'c'}],iceTransportPolicy:'relay'}])
+  assert.deepEqual(asked,[172800,172800])
+  stop()
+  matchRelay(true,x=>said.push(x),{},async()=>[])()
+  matchRelay(true,x=>said.push(x),{})()
+  matchRelay(true,x=>said.push(x),{MATCH_RTC:'off'},provide)()
+  matchRelay(false,x=>said.push(x),{MATCH_RTC:'off'})()
+  await new Promise(setImmediate)
+  assert.equal(said.length,1)
+  matchRelay(false,x=>said.push(x),{})()
+  assert.deepEqual(said[1],{iceServers:[]})
+})

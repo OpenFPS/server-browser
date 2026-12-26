@@ -1,6 +1,7 @@
 // A dedicated read-only directory for the two first-party simulation processes.
 // Children report aggregate occupancy only. The host supplies data-only presets.
 import {servePeers} from './peers.mjs'
+import {matchRelay} from './turn.mjs'
 import {createServer} from 'node:http'
 import {fork} from 'node:child_process'
 import {resolve} from 'node:path'
@@ -51,11 +52,18 @@ const api=createServer((req,res)=>{
   res.end(JSON.stringify({version:1,rooms}))
 })
 const closePeers=servePeers(api,origin)
+// How browsers can reach the matches over WebRTC. Children never see the TURN key.
+let ice
+const stopRelay=matchRelay(production,next=>{
+  ice=next
+  for(const child of children)if(child.connected)child.send({ice})
+})
 function stop(code){
   if(stopping)return
   stopping=true
   process.exitCode=code
   closePeers()
+  stopRelay()
   site?.close()
   api.close()
   for(const child of children)child.kill()
@@ -71,6 +79,7 @@ function startRoom(id,index,attempt=0){
     const child=fork(resolve('game/runtime/server.mjs'),[],{cwd:resolve('game/runtime'),env,execArgv:[]})
     children.add(child)
     child.range=id==='quickdraw'
+    if(ice)child.send({ice})
     child.on('message',message=>{
       if(child.range&&message.ready){
         child.ready=true
