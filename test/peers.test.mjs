@@ -99,3 +99,37 @@ test('public matches only ever offer the relay, with fresh credentials, or nothi
   matchRelay(false,x=>said.push(x),{})()
   assert.deepEqual(said[1],{iceServers:[]})
 })
+
+test('one visitor cannot take every room, connection or relay credential',{timeout:10000},async t=>{
+  const server=createServer()
+  server.listen(0,'127.0.0.1')
+  await once(server,'listening')
+  const address='127.0.0.1:'+server.address().port,origin='http://127.0.0.1:8091'
+  let issued=0
+  const stop=servePeers(server,origin,address,async()=>{issued++;return []})
+  t.after(()=>{stop();server.close()})
+  async function connect(who,key='new'){
+    const s=new WebSocket('ws://'+address+'/v1/rooms','friends-v1',{origin,headers:{'CF-Connecting-IP':who}})
+    s.over=new Promise(r=>{s.on('close',r);s.on('error',()=>r('refused'))})
+    s.first=new Promise(r=>s.once('message',d=>r(JSON.parse(d))))
+    await Promise.race([once(s,'open').catch(()=>{}),s.over])
+    if(s.readyState===1)s.send(JSON.stringify({key,mode:'classic',build:'a'.repeat(40),direct:true}))
+    return s
+  }
+  const mine=[]
+  for(let n=0;n<3;n++){const s=await connect('203.0.113.1');assert((await s.first).created);mine.push(s)}
+  assert.equal(await (await connect('203.0.113.1')).over,4012)
+  const other=await connect('203.0.113.2'),{created}=await other.first
+  assert(created)
+  // Closing a room gives it back.
+  mine[0].close();await mine[0].over
+  await new Promise(r=>setTimeout(r,50))
+  assert((await (await connect('203.0.113.1')).first).created)
+  for(let n=0;n<40;n++){const s=await connect('203.0.113.3',created);await Promise.race([s.first,s.over]);s.terminate();await s.over}
+  assert(issued>=20&&issued<=25,'issued '+issued)
+  const held=[]
+  for(let n=0;n<30;n++){const s=new WebSocket('ws://'+address+'/v1/rooms','friends-v1',{origin,headers:{'CF-Connecting-IP':'203.0.113.4'}});await once(s,'open');held.push(s)}
+  assert.equal(await (await connect('203.0.113.4')).over,'refused')
+  assert((await (await connect('203.0.113.5')).first).created)
+  for(const s of held)s.terminate()
+})

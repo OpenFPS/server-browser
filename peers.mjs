@@ -4,11 +4,16 @@ import {turnProvider} from './turn.mjs'
 import {randomBytes} from 'node:crypto'
 import {WebSocketServer} from 'ws'
 import {modes} from './game/pages/live.js'
+import {visitor,share} from './game/runtime/visitor.mjs'
 
 // How long a host whose connection broke has to come back before a guest takes over.
 const patience=8000
+// How long a room stays open with nobody but its host.
+const alone=3600000
 export function servePeers(server,origin,host='127.0.0.1:8093',ice=turnProvider()){
   const rooms=new Map()
+  // One visitor cannot take every connection, room or relay credential.
+  const places=share(30),owned=share(3),credentials=share(20)
   let incoming=0,outgoing=0,relayed=0
   const report=process.env.PEER_METRICS==='true'&&setInterval(()=>{
     console.log('Peer traffic over 60s',JSON.stringify({rooms:rooms.size,sockets:hub.clients.size,incoming,outgoing,relayed}))
@@ -16,7 +21,7 @@ export function servePeers(server,origin,host='127.0.0.1:8093',ice=turnProvider(
   },60000)
   const hub=new WebSocketServer({server,path:'/v1/rooms',maxPayload:65536,perMessageDeflate:false,
     verifyClient:({req})=>req.headers.origin===origin&&req.headers.host===host&&req.url==='/v1/rooms'&&
-      req.headers['sec-websocket-protocol']==='friends-v1'&&hub.clients.size<80})
+      req.headers['sec-websocket-protocol']==='friends-v1'&&hub.clients.size<80&&places.has(visitor(req))})
   const send=(s,data)=>{
     if(s.readyState!==1)return
     if(s.bufferedAmount>1024*1024)return s.close(4014)
@@ -28,6 +33,10 @@ export function servePeers(server,origin,host='127.0.0.1:8093',ice=turnProvider(
       if(data.frame)relayed+=bytes
     }
     s.send(wire)
+  }
+  function drop(room){
+    rooms.delete(room.key)
+    room.done()
   }
   function migrate(room){
     const saved=room.saved
@@ -50,7 +59,10 @@ export function servePeers(server,origin,host='127.0.0.1:8093',ice=turnProvider(
     for(const guest of room.guests.values())send(guest,{moved:true,epoch:room.epoch})
     return true
   }
-  hub.on('connection',s=>{
+  hub.on('connection',(s,req)=>{
+    const who=visitor(req),leave=places.take(who)
+    if(!leave)return s.terminate()
+    s.once('close',leave)
     let room,id,count=0,bytes=0,signals=0
     s.promote=()=>{id=0;signals=0}
     const deadline=setTimeout(()=>s.close(4010),10000)
@@ -66,7 +78,7 @@ export function servePeers(server,origin,host='127.0.0.1:8093',ice=turnProvider(
         function succeed(){
           room.away=null
           if(room.ended||migrate(room))return
-          rooms.delete(room.key)
+          drop(room)
           for(const guest of room.guests.values())guest.close(4011)
         }
         // Direct links keep playing meanwhile.
@@ -92,9 +104,10 @@ export function servePeers(server,origin,host='127.0.0.1:8093',ice=turnProvider(
       if(!room){
         if(!modes.includes(m.mode)||typeof m.build!=='string'||!/^[a-f0-9]{40}$/.test(m.build))return s.close(4010)
         if(m.key==='new'){
-          if(rooms.size>=8)return s.close(4012)
+          const done=rooms.size<8&&owned.take(who)
+          if(!done)return s.close(4012)
           const key=randomBytes(24).toString('hex')
-          room={key,mode:m.mode,build:m.build,owner:s,guests:new Map(),next:1,epoch:0}
+          room={key,mode:m.mode,build:m.build,owner:s,guests:new Map(),next:1,epoch:0,done,metAt:Date.now()}
           rooms.set(key,room)
           id=0
           if(m.recover===true)s.ticket=randomBytes(24).toString('hex')
@@ -131,12 +144,14 @@ export function servePeers(server,origin,host='127.0.0.1:8093',ice=turnProvider(
           }
         }
         clearTimeout(deadline)
-        if(ice&&m.direct===true)ice().then(servers=>send(s,{ice:servers})).catch(()=>send(s,{ice:[]}))
+        const back=ice&&m.direct===true&&credentials.take(who)
+        if(back)setTimeout(back,600000).unref()
+        if(ice&&m.direct===true)(back?ice():Promise.resolve([])).then(servers=>send(s,{ice:servers})).catch(()=>send(s,{ice:[]}))
         return
       }
       if((m.epoch??0)!==room.epoch||id!==0&&room.guests.get(id)!==s)return
       if(id===0&&m.end===true){
-        rooms.delete(room.key)
+        drop(room)
         room.ended=true
         for(const guest of room.guests.values())guest.close(4016)
         return s.close(4016)
@@ -166,6 +181,8 @@ export function servePeers(server,origin,host='127.0.0.1:8093',ice=turnProvider(
   })
   const health=setInterval(()=>{
     for(const room of rooms.values()){
+      if(room.guests.size)room.metAt=Date.now()
+      else if(Date.now()-room.metAt>alone){room.saved=null;room.owner.lapsed=true;room.owner.close(4011);continue}
       if(room.saved&&Date.now()-room.updated>20000&&room.saved.seats.some(n=>n&&room.guests.get(n)?.eligible))
         {room.owner.lapsed=true;room.owner.terminate()}
     }
