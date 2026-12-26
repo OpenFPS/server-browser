@@ -5,7 +5,7 @@ export function turnProvider(env=process.env,request=fetch){
   if(!key&&!token)return null
   if(!/^[a-f0-9]{32}$/i.test(key)||!token)throw Error('Incomplete TURN configuration')
   const issued=[]
-  return async()=>{
+  return async(ttl=3600)=>{
     const now=Date.now()
     while(issued.length&&issued[0]<now-60000)issued.shift()
     if(issued.length>=24)return []
@@ -14,7 +14,7 @@ export function turnProvider(env=process.env,request=fetch){
       const res=await request('https://rtc.live.cloudflare.com/v1/turn/keys/'+key+'/credentials/generate-ice-servers',{
         method:'POST',redirect:'error',signal:AbortSignal.timeout(2500),
         headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-        body:JSON.stringify({ttl:3600})
+        body:JSON.stringify({ttl})
       })
       if(!res.ok)return []
       const {iceServers}=await res.json()
@@ -27,4 +27,26 @@ export function turnProvider(env=process.env,request=fetch){
       return result
     }catch{return []}
   }
+}
+// Public matches over WebRTC. This machine only ever offers addresses of Cloudflare's relay, so
+// players do not learn its own. Without credentials they stay on the WebSocket. Set MATCH_RTC=off
+// to switch it off. A local preview connects directly.
+const day=86400
+export function matchRelay(production,publish,env=process.env,provide=production?turnProvider(env):null){
+  if(env.MATCH_RTC==='off')return ()=>{}
+  if(!production){publish({iceServers:[]});return ()=>{}}
+  if(!provide)return ()=>{}
+  let timer,stopped=false
+  async function renew(){
+    const servers=await provide(2*day)
+    if(stopped)return
+    // One address per player is enough.
+    const iceServers=servers.map(s=>({...s,urls:s.urls.filter(u=>u==='turn:turn.cloudflare.com:3478?transport=udp')})).filter(s=>s.urls.length)
+    if(iceServers.length)publish({iceServers,iceTransportPolicy:'relay'})
+    // A connection lasts as long as the credentials it began with.
+    timer=setTimeout(renew,iceServers.length?day/2*1000:300000)
+    timer.unref()
+  }
+  renew()
+  return ()=>{stopped=true;clearTimeout(timer)}
 }

@@ -2,7 +2,7 @@
 
 [Set up Cloudflare on macOS](cloudflare.md) for the step-by-step DNS, tunnel and Pages instructions.
 
-This pilot connects the Pages game client to two dedicated rooms, Classic and Quickdraw. Each runs in its own Node process. The public transport uses WebSocket over TLS. The LAN launcher still offers WebRTC and WebSocket. The solo button still runs the match in a browser worker.
+This pilot connects the Pages game client to two dedicated rooms, Classic and Quickdraw. Each runs in its own Node process. Everybody joins over a WebSocket on TLS. With TURN credentials on the host, movement and match updates then move to WebRTC, see [Public matches over WebRTC](#public-matches-over-webrtc). The LAN launcher still offers WebRTC and WebSocket. The solo button still runs the match in a browser worker.
 
 ![Multiplayer rooms and available seats](screenshots/live-matches.jpg)
 
@@ -32,6 +32,19 @@ The host browser runs the simulation in a worker. Treat the host and guests as t
 **Verification**
 
 Run `npm run test:peer-seats` after building for a loopback test with ten simulated clients. Use `npm run test:peers` with the local preview for rendered matches. Add `-- --tunnel` to test a local public build against the real API or `-- --deployed` to test the published site. Test a phone on cellular and a desktop on home broadband before relying on cross-network connectivity. Confirm both players see an advancing clock after a network change and verify that an expired invite fails.
+
+## Public matches over WebRTC
+
+A WebSocket holds everything back until a lost packet has been sent again. So once a player has a seat, the browser tries to open a WebRTC data channel in the background. It carries movement and match updates only. Purchases, chat and round results stay on the WebSocket.
+
+- **Address.** The host offers addresses of Cloudflare's TURN relay and nothing else, so no port is opened and players do not learn its own address. Players need no TURN credentials.
+- **Fallback.** If the channel does not open, or nothing comes back over it for about a second and a quarter, the player goes on over the WebSocket in the same seat. The browser tries again after 2, 10 and 30 seconds.
+- **Credentials.** They are the ones of [the optional TURN relay](cloudflare.md#optional-turn-relay). `live.mjs` fetches them and renews them every 12 hours. The match processes get the temporary credentials, never the key.
+- **Limits.** One relayed address per player and 40 players per match process. Others stay on the WebSocket.
+- **Switch it off** with `MATCH_RTC=off` in `.env.local` and a restart. Without TURN credentials it is off already.
+- **Cost.** Traffic counts towards the TURN allowance that friends rooms use too. Set a billing alert.
+
+The game HUD shows `WebRTC` or `WebSocket`. A local preview connects directly, without TURN.
 
 ## Named rooms and invitations
 

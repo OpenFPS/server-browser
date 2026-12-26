@@ -124,6 +124,10 @@ try{
       assert.equal((await status()).get(session).players,n+1)
     }
     await clients[0].waitForFunction(()=>/\d+ ms/.test(document.querySelector('#net').textContent))
+    // Here the browsers can always reach the host. Elsewhere it depends on the host's settings.
+    if(!remote)for(const p of clients)await p.waitForFunction(()=>document.querySelector('#net').textContent.includes('WebRTC'))
+    else await new Promise(resolve=>setTimeout(resolve,3000))
+    console.log(mode,'connected over',await Promise.all(clients.map(async p=>(await p.textContent('#net')).match(/Web\w+/)?.[0])))
     if(mode==='quickdraw'){
       await clients[0].mouse.click(640,380)
       await clients[1].waitForFunction(()=>document.querySelector('#rangeHud').textContent.includes('Test 0'))
