@@ -9,6 +9,7 @@ import {servePeers} from './peers.mjs'
 
 const root=readFileSync('dist/current','utf8').trim()
 assert.match(root,/^dist\/site-[a-zA-Z0-9]+$/)
+const release='/r/'+JSON.parse(readFileSync(root+'/releases.json'))[0].id
 const server=createServer()
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
@@ -24,15 +25,15 @@ try{
   await page.route(site+'/**',r=>{
     const path=new URL(r.request().url()).pathname
     if(path==='/')return r.fulfill({contentType:'text/html',body:'<details id="invite"><summary>Invite</summary><input id="roomLink"></details>'})
-    if(!path.startsWith('/engine/')&&path!=='/preset.js'&&path!=='/policy.js')return r.abort()
+    if(!path.startsWith('/engine/')&&!path.startsWith(release+'/'))return r.abort()
     return r.fulfill({path:root+path})
   })
   await page.goto(site)
-  await page.evaluate(async()=>{
+  await page.evaluate(async release=>{
     const Native=RTCPeerConnection
     window.RTCPeerConnection=class extends Native{constructor(){super({iceServers:[]})}}
-    const {progress}=await import('/engine/progress.js')
-    const {friends}=await import('/engine/public/peers.js')
+    const {progress}=await import(release+'/engine/progress.js')
+    const {friends}=await import(release+'/engine/public/peers.js')
     const url='ws://'+location.host+'/v1/rooms'
     window.clients=[]
     function connect(n,key){
@@ -61,7 +62,7 @@ try{
       },(reason,closed)=>{if(closed)c.error=reason},store.rejoin)
     }
     connect(0,'new')
-  })
+  },release)
   await page.waitForFunction(()=>clients.length===10&&clients.every(c=>c.count===10&&c.ack>40)&&
     clients.slice(1).filter(c=>c.net.info().startsWith('P2P')).length===6)
   const result=await page.evaluate(()=>clients.map(c=>[c.id,c.net.info(),c.error]))

@@ -5,6 +5,7 @@ import {buildGame,buildShared,primary,read as fromGame} from '../game/pages/game
 import {publicOrigin} from '../game/pages/live.js'
 import {project} from '../game/pages/policy.js'
 import * as names from '../game/pages/project.js'
+import {pending,seal} from '../game/pages/releases.mjs'
 import {names as fill} from './html.mjs'
 const name=process.env.GITHUB_REPOSITORY||names.browser
 const sha=process.env.GITHUB_SHA||'0'.repeat(40)
@@ -27,12 +28,13 @@ else buildShared(out,live)
 let page=fill(read('pages/index.html'))
 if(live!=='off')page=page.replace('connect-src ','connect-src '+(live==='local'?'http://127.0.0.1:8093':publicOrigin)+' ')
 writeFileSync(out+'/index.html',page)
-for(const file of ['site.js','forks.js'])writeFileSync(out+'/'+file,flat('pages/'+file))
-writeFileSync(out+'/site.css',read('pages/site.css'))
-writeFileSync(out+'/style.css',Buffer.concat([read('public/style.css'),fromGame('runtime/public/classic.css')]))
+for(const file of ['site.js','forks.js'])writeFileSync(out+'/'+pending+'/'+file,flat('pages/'+file))
+writeFileSync(out+'/'+pending+'/site.css',read('pages/site.css'))
+writeFileSync(out+'/'+pending+'/style.css',Buffer.concat([read('public/style.css'),fromGame('runtime/public/classic.css')]))
 writeFileSync(out+'/release.json',JSON.stringify({public:false}))
 const game={name:names.game,sha:execFileSync('git',['-C','game','rev-parse','HEAD'],{encoding:'utf8'}).trim()}
 writeFileSync(out+'/directory.json',JSON.stringify({name,sha,game,release:null,solo,standalone:false,primary:solo?primary:[]}))
+seal(out)
 writeFileSync('dist/current',out)
 console.log('Pages artifact:',out,site)
 if(process.env.GITHUB_OUTPUT)writeFileSync(process.env.GITHUB_OUTPUT,'path='+out+'\n',{flag:'a'})
