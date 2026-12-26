@@ -4,7 +4,8 @@ import {createReadStream,readdirSync,readFileSync} from 'node:fs'
 const types={html:'text/html',js:'text/javascript',css:'text/css',json:'application/json',wasm:'application/wasm',png:'image/png',jpg:'image/jpeg',wav:'audio/wav',mp3:'audio/mpeg',ttf:'font/ttf',otf:'font/otf'}
 export function preview(){
   const root=readFileSync('dist/current','utf8').trim()
-  if(!/^dist\/site-[a-zA-Z0-9]+$/.test(root)||!readFileSync(root+'/deployment.js','utf8').includes('"local"'))throw Error('Run npm run build:live first')
+  const release=root+'/r/'+JSON.parse(readFileSync(root+'/releases.json'))[0].id
+  if(!/^dist\/site-[a-zA-Z0-9]+$/.test(root)||!readFileSync(release+'/deployment.js','utf8').includes('"local"'))throw Error('Run npm run build:live first')
   const paths=new Set(readdirSync(root,{recursive:true,withFileTypes:true})
     .filter(entry=>entry.isFile()).map(entry=>entry.parentPath.slice(root.length)+'/'+entry.name))
   const server=createServer((req,res)=>{

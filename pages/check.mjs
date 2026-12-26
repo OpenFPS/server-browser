@@ -54,7 +54,7 @@ try{
   await p.click('#all')
   if(directory.solo){
     for(const slug of ['dust2','quickdraw'])assert.equal(await p.locator('a[href="./'+slug+'/"]').count(),1)
-    await checkGames({b,browser,p,base:site.base,directory,errors})
+    await checkGames({b,browser,p,base:site.base,release:site.release,directory,errors})
     await p.click('#all')
   }
   await p.locator('.star').first().click()

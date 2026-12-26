@@ -14,7 +14,7 @@ let artifact
 if(tunnel){
   const root=readFileSync('dist/current','utf8').trim()
   assert.match(root,/^dist\/site-[a-zA-Z0-9]+$/)
-  assert.equal(readFileSync(root+'/deployment.js','utf8').trim(),'export const live="public"','Build with LIVE_MATCHES=true first')
+  assert.equal(readFileSync(root+'/r/'+JSON.parse(readFileSync(root+'/releases.json'))[0].id+'/deployment.js','utf8').trim(),'export const live="public"','Build with LIVE_MATCHES=true first')
   for(const entry of readdirSync(root,{recursive:true,withFileTypes:true}))
     if(entry.isFile())files.add(entry.parentPath+'/'+entry.name)
   // Serve only built static files in the test browser. HTTPS and WSS go through Cloudflare.
@@ -169,9 +169,10 @@ try{
     const crowd=await b.newPage()
     await crowd.goto(localOrigin+'/dust2/')
     await crowd.evaluate(async()=>{
-      const {connect}=await import('/engine/public/transport.js')
-      const {endpoints,localOrigin}=await import('/live.js')
-      const {geo}=await fetch('./map.json').then(r=>r.json())
+      const [{id}]=await fetch('/releases.json').then(r=>r.json()),release='/r/'+id
+      const {connect}=await import(release+'/engine/public/transport.js')
+      const {endpoints,localOrigin}=await import(release+'/live.js')
+      const {geo}=await fetch(release+'/engine/public/map.json').then(r=>r.json())
       const url=endpoints('local',localOrigin).socket('classic')
       window.seats=new Set()
       for(let i=0;i<10;i++){

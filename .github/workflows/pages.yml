@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# One release at a time: each build carries over the last ones from the published site.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && github.run_id || 'release' }}
+  cancel-in-progress: false
+
 jobs:
   checks:
     runs-on: ubuntu-24.04
@@ -47,6 +52,7 @@ jobs:
         id: site
         env:
           LIVE_MATCHES: ${{ vars.LIVE_MATCHES }}
+      - run: npm run keep
       - run: npm run test:pages
       - run: npm run test:peer-seats
       - name: Verify the directory without running match hosts
