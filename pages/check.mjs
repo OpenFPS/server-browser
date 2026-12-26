@@ -2,6 +2,7 @@ import {chromium,firefox,webkit} from 'playwright-core'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {digest,storageKey} from '../game/pages/policy.js'
+import {game} from '../game/pages/project.js'
 import {serve,checkGames} from '../game/pages/verify.mjs'
 const site=await serve(readFileSync('dist/current','utf8').trim())
 const directory=JSON.parse(site.files.get('directory.json'))
@@ -46,6 +47,7 @@ try{
   }
   await press(4)
   await p.waitForSelector('#host')
+  assert.equal(await p.getAttribute('#source','href'),'https://github.com/'+game)
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   await press(1)
   await press(15)

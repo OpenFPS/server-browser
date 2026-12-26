@@ -33,18 +33,17 @@
   </div>
   <section id="host" hidden>
     <h2>Publish a custom game or mod</h2>
-    <p>Build your own game or mod with the community SDK. The official browser currently lists games that use the Quickdraw settings format.</p>
+    <p>Build your own game or mod with the community SDK.</p>
     <ol>
       <li><a href="https://github.com/__GAME__/fork">Fork the repository ↗</a> publicly. Enable workflows under Actions and choose Settings → Pages → GitHub Actions.</li>
-      <li>Open your fork in an editor with an AI agent. Give it this prompt or edit the settings yourself.
-      <blockquote>Read AGENTS.md and docs/sdk.md. Create a custom game based on Quickdraw. Help me choose weapons, scoring and match length. Edit mods/quickdraw/config.json and community.env. Set PUBLIC=true, write a short listing and test the Pages build. Keep the stock engine and SDK.</blockquote></li>
-      <li>To request a public room, also set <code>MULTIPLAYER=true</code> in <code>community.env</code>. The host checks eligible releases every ten minutes. Two community rooms are available. Solo play works without a room.</li>
-      <li>Commit to main. When Actions finishes, test Play on your Pages site. In the official browser choose All → Refresh forks and find your game.</li>
+      <li><blockquote>Read AGENTS.md and docs/sdk.md. Create a custom game based on Quickdraw. Help me choose weapons, scoring and match length. Set PUBLIC=true, write a short listing and test the Pages build. Keep the stock engine and SDK.</blockquote></li>
+      <li>To enable multiplayer, also set <code>MULTIPLAYER=true</code> in <code>community.env</code>. The server browser checks git forks for eligible releases every ten minutes.</li>
+      <li>Commit to main. When Actions finishes, play test on your Pages site. In the official browser click Refresh forks.</li>
     </ol>
     <a href="https://github.com/__GAME__/blob/main/docs/sdk.md">SDK guide ↗</a>
     <a href="https://github.com/__GAME__/blob/main/AGENTS.md">Agent instructions ↗</a>
   </section>
-  <footer><span id="hint">★ Favorites are saved on this device</span><a id="source">Source on GitHub ↗</a></footer>
+  <footer><span id="hint">★ Favorites are saved on this device</span><a href="https://github.com/__GAME__" id="source">Source on GitHub ↗</a></footer>
 </main>
 <template>
   <article>

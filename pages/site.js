@@ -181,7 +181,6 @@ async function discover(manual=false){
 async function start(){
   directory=await json('./directory.json')
   project(directory.name)
-  $('#source').href='https://github.com/'+directory.name
   try{
     const saved=JSON.parse(readFavorites())
     if(Array.isArray(saved))favorites=new Set(saved.filter(id=>typeof id==='string'))
