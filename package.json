@@ -1,0 +1,41 @@
+{
+  "name": "counter-strike-community-server-browser",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "test": "node --test test/*.test.mjs",
+    "db": "docker compose up -d --wait db",
+    "smoke": "node smoke.mjs",
+    "review": "node --env-file-if-exists=.env review.mjs",
+    "test:review": "node --env-file-if-exists=.env verify-reviews.mjs",
+    "preview": "node preview.mjs",
+    "test:favorites": "node --env-file-if-exists=.env verify-favorites.mjs",
+    "build": "node pages/build.mjs",
+    "test:pages": "node pages/check.mjs",
+    "build:directory": "node pages/build.mjs --directory-only",
+    "test:touch": "node game/verify-touch.mjs",
+    "test:devices": "node game/verify-devices.mjs",
+    "test:peer-seats": "node verify-peer-seats.mjs",
+    "test:peers": "node verify-peers.mjs",
+    "live": "node live.mjs",
+    "live:public": "node --env-file-if-exists=.env.local live.mjs --public",
+    "build:live": "node pages/build.mjs --local-live",
+    "test:live": "node verify-live.mjs",
+    "dev:live": "npm run build:live && node live.mjs --preview",
+    "test:preview": "node verify-preview.mjs",
+    "install:game": "npm ci --prefix game/runtime"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "ws": "8.23.4"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.58.2"
+  },
+  "license": "MIT"
+}

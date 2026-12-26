@@ -1,0 +1,128 @@
+# Live match pilot
+
+[Set up Cloudflare on macOS](cloudflare.md) for the step-by-step DNS, tunnel and Pages instructions.
+
+This pilot connects the Pages game client to two dedicated rooms, Classic and Quickdraw. Each runs in its own Node process. The public transport uses WebSocket over TLS. The LAN launcher still offers WebRTC and WebSocket. The solo button still runs the match in a browser worker.
+
+![Multiplayer rooms and available seats](screenshots/live-matches.jpg)
+
+## Friends-only browser hosting
+
+1. Choose **Play** for your game. In its lobby choose **Multiplayer → Friends · P2P**. Use **Try direct** to negotiate WebRTC or **Relay only** to keep your network address private from the other players.
+2. Copy the invite from the lobby before entering play. Send it privately. Anyone with the link can join while the room exists. The room never appears in search. The current host can copy the link during play or choose **End room for everyone** in the match menu to invalidate it.
+3. Choose team size and join. Classic supports up to five per side. Quickdraw has ten lanes. Friends who arrive first wait for the host to start.
+4. Keep the host tab in the foreground. Guests on suitable devices can check **Let this device take over** before joining. If the host leaves or stops sending match updates for about 20 seconds, the service chooses one connected, opted-in player. Without a successor the room ends.
+5. On handoff, the remaining players keep their seats and the original link works. The new host starts a fresh round with the last recorded team score. Equipment, cash, target progress and individual stats reset. Handoff uses WebSocket relay so a different player cannot initiate a new direct connection to you. Earned Classic unlocks and chosen cosmetics carry over.
+
+A short unexpected guest socket outage reserves the seat for 12 seconds. The same tab retries automatically using a temporary in-memory ticket. Closing the tab normally releases the seat. A longer outage may require reopening the original link. The room service keeps state in memory, so a restart ends browser rooms.
+
+If the host's own connection breaks, the room waits eight seconds for them to return. Direct links keep playing meanwhile. After that a guest who agreed to it takes over.
+
+On dedicated and LAN servers a seat waits 20 seconds after its connection breaks. The browser notices within about eight seconds even if nothing reports the break, and returns to the same seat with its score, money and weapons. Leaving on purpose frees the seat at once. Snapshots travel compressed, at about a quarter of their size.
+
+The host browser runs the simulation in a worker. Treat the host and guests as trusted friends. Public matches continue to use the dedicated servers. The peer service never supplies game code or accepts asset uploads.
+
+**What travels where**
+
+- The API uses a WebSocket upgrade on the existing rooms route with the friends-v1 subprotocol. Keep this route uncached with WebSocket upgrades enabled. The random invitation key is in the URL fragment and travels inside the encrypted socket after consent. Never log message bodies or share the URL publicly.
+- The host and each guest negotiate separately. Direct mode uses Cloudflare STUN. Motion and snapshots can travel directly between browsers. Team selection, purchases, chat and other ordered events use the service throughout the match. The HUD shows the current path and round-trip time.
+- If either endpoint chooses relay, WebRTC fails or a direct path stalls, the API forwards game data over WebSocket. This costs host upload and server bandwidth. The relay can read forwarded messages. The optional [TURN configuration](cloudflare.md#optional-turn-relay) adds a WebRTC relay path. The service remains required throughout play.
+- Each service process permits eight browser-hosted rooms, nine guests per room and 80 sockets total. Enforce edge-level connection and bandwidth limits before broad release. Invitations are bearer credentials. The origin check does not authenticate users.
+
+**Verification**
+
+Run `npm run test:peer-seats` after building for a loopback test with ten simulated clients. Use `npm run test:peers` with the local preview for rendered matches. Add `-- --tunnel` to test a local public build against the real API or `-- --deployed` to test the published site. Test a phone on cellular and a desktop on home broadband before relying on cross-network connectivity. Confirm both players see an advancing clock after a network change and verify that an expired invite fails.
+
+## Named rooms and invitations
+
+Choose **Play** for your game. Select **Multiplayer** in its lobby, choose **Public** or **Private**, and name the room. Classic and Quickdraw support up to three named rooms each. Published SDK drills have shared public slots. Private rooms require a unique password of 8–64 characters.
+
+Copy the invite from the lobby before joining a team. Send a private password separately. Passwords go over the encrypted game socket and the host keeps a salted verifier in memory. A private room never enters the public directory. The public list shows only occupied games. A full room is labeled Full until a seat opens. Named rooms expire when the last connection closes. Joining from a second device requires the same active room.
+
+## Progression and touch controls
+
+Classic awards one kill toward the weapon used for each enemy eliminated, including bots. Solo, dedicated live rooms and friends matches on the same site use the same Classic save. Changes to equipped finishes take effect at the next round. Each player sends the host their selected cosmetics and capped unlock counts at join. A host change resends that loadout. The browser applies individual awards and ignores replacement profiles from peers.
+
+Progress is local to this browser, site, project path and mode. Switching devices or origins starts a separate save. Clearing site data removes it. Standalone LAN hosts retain their own cookie-based profiles. Quickdraw scores targets separately and does not award Classic kills. Anonymous progress is suitable for cosmetic unlocks only. Hosts control the simulation, so play with trusted friends.
+
+On a touchscreen, open **Aim & display → Auto-shoot on enemy**. Keep a finger on the aiming area or joystick while the reticle crosses a visible opponent. Release to stop. This setting starts off and never moves the camera. Manual fire stays available. Quickdraw, mouse and controller input keep manual firing.
+
+## Try it locally
+
+Use Node 22.12 or newer. From the repository root run the following.
+
+```sh
+npm ci
+npm run install:game
+npm run dev:live
+```
+
+Open [the live browser](http://127.0.0.1:8091/) in two tabs. Use the numeric address so the origin matches. Choose **Play** for a game, select **Multiplayer → Public** in its lobby, name the room and choose a side. Join from the Multiplayer tab in the second window. The visible Multiplayer tab refreshes every five seconds. Other visible tabs check every twenty seconds. Polling backs off after errors and pauses while hidden. The Classic host starts with the first player's selected team size. Quickdraw has ten lanes. Once the last player leaves the next join starts a new match.
+
+The preview builds into a fresh directory in dist. Restart the command to pick up changes. It needs no database, OAuth, tunnel or LAN configuration. The live rooms are independent of the local directory on 8088. Players join as guests. Classic progression stays in the current browser across solo, public, private and friends rooms.
+
+To verify an empty pilot in a second terminal, run the following.
+
+```sh
+npx playwright-core install chromium
+npm run test:live
+```
+
+This opens real clients, exercises both matches, fills the Classic room, tests browser recovery during an API outage and closes the test connections. It only addresses the local pilot. For a quick health check use `curl -fsS http://127.0.0.1:8093/v1/rooms`.
+
+## Verify physics on a fresh fork
+
+Use a complete clone with its submodule, including `game/runtime/private/oph`. Classic physics is [OPhysics](https://github.com/counter-strike-community/game/blob/main/docs/ophysics.md), the project’s own open solver. There is no third-party physics binary to install. Classic uses the solver on the dedicated server or in the solo or friends host worker. A guest receives the host’s simulation. Quickdraw intentionally uses fixed lanes and simpler collisions.
+
+After installing both sets of dependencies and Chromium, run these checks from the root. The build creates a fresh static artifact, so run it before starting the preview.
+
+```sh
+npm test
+npm run build
+npm run test:pages
+npm run test:peer-seats
+```
+
+The Node and browser tests exercise a forward jump, barrel impulse, grenade, thrown weapon and round reset. The ten-seat test checks solver availability after a host change. For the rendered multiplayer check, start `npm run dev:live` and run `npm run test:live` in another terminal.
+
+If Classic displays **Reduced physics**, the host switched to sweep collisions. Check the simulation host’s console for the first error. For browser hosting, verify that the deployed engine files and `engine/physics.bin` came from the same build. Refresh the host and start a new room. For dedicated hosting, check the startup log for `OPhysics ready`. Restore missing or changed inputs from the same commit and restart the host.
+
+## Services and boundaries
+
+| Loopback port | Permitted public route on api.counter-strike.community | Purpose |
+| --- | --- | --- |
+| 8091 | None | Local preview of the generated Pages artifact |
+| 8093 | GET /v1/rooms and WebSocket upgrade | Occupancy, friends signaling and relay |
+| 8911 | WebSocket /v1/play/classic | Classic simulation |
+| 8912 | WebSocket /v1/play/quickdraw | Quickdraw simulation |
+
+The parent starts two fixed child processes with a minimal environment. Each reports occupancy on changes and every two seconds. The directory removes a room after 5.5 seconds without a report. A child exit clears its entry immediately and schedules a restart with backoff. A full room stays visible with its join link disabled.
+
+The directory returns only a version and an array of id, players, capacity and active. It accepts no submissions. The browser builds launch paths from known IDs. It discards unexpected fields, including links. When data fails validation or a refresh fails it removes the join links until a successful refresh. No LAN status, private rooms, profiles, votes, host controls, cookies or database credentials are required.
+
+## Prepare a public pilot
+
+1. Deploy the same release of the repository on the match host and Pages. Install runtime dependencies with `npm run install:game`. Start `npm run live:public` under a service manager with an unprivileged account. This selects the official Pages origin and binds only to loopback. It does not change DNS or establish a tunnel.
+2. Copy cloudflared.example.yml to the ignored cloudflared.yml. Fill in the tunnel ID and credentials path. Keep the root domain outside this configuration. Route the API subdomain to the tunnel and keep the final catch-all denial. Keep the LAN directory, LAN games, database and local preview private.
+3. Check the private configuration with `cloudflared tunnel --config cloudflared.yml ingress validate`. Verify the three paths with `cloudflared tunnel --config cloudflared.yml ingress rule https://api.counter-strike.community/v1/rooms` and the two play paths above. Ensure /auth/me matches the final denial. Keep the HTTP host overrides shown in the template.
+4. Set edge request and connection limits before opening access. Origin checks restrict browser integrations. They do not authenticate players. The host accepts the official custom domain by default. Guest rooms support private invitations.
+5. Start the tunnel. Check the HTTPS endpoint, then set the official repository Actions variable `LIVE_MATCHES=true` and run the Pages workflow. The switch is off by default. Forks do not inherit the official live service. Use two devices on different networks to test secure WebSocket joins, seat updates, a scored shot, closing a tab and reconnecting. Check both modes. Local loopback verification cannot validate TLS, proxy timeouts or latency.
+6. To roll back, remove the variable and redeploy Pages. Disable the live tunnel routes to cut off access immediately. Stopping the room service disconnects players. Solo games continue to work independently.
+
+## Community rooms
+
+A fork can request a public room by adding `MULTIPLAYER=true` alongside `PUBLIC=true` in community.env. The official host checks public SDK releases on startup and every ten minutes. The first two eligible drills in discovery order get a room. Only stock Quickdraw rules execute. The room identifier binds the repository, commit and settings digest. A changed release gets a new room. The old room stops accepting new players and finishes when everyone leaves. At most four community simulations run at once, including old releases finishing their matches.
+
+Every validated drill can also use **Play → Multiplayer** for a friends room without occupying a dedicated slot. The invitation includes public settings. Both clients check the configuration and bind it to the build before joining. An edited link cannot join a game configured with different rules.
+
+The public browser fetches the cached catalog from `GET /v1/rooms?catalog=1` and verifies each release again. The service refreshes every ten minutes and stops serving cached entries after fifteen minutes. **Refresh forks** queries GitHub directly. When the API cannot supply a catalog the static browser falls back to GitHub.
+
+In All, select Find games to filter Multiplayer. Choose Join to enter a running game. The Multiplayer tab shows rooms with open seats by default. API timing includes the directory response and transport overhead. The in-game HUD measures game round trips. Counts exclude bots and spectators. No player names are sent to the directory.
+
+## Future community registration
+
+A reviewed static game and a live host are separate records. Before accepting third-party rooms, add operator verification, build compatibility, expiring registrations, abuse reporting and revocation. Keep URL selection in trusted configuration. Never import game code, accept arbitrary WebSocket destinations or expose a creator's LAN address from a listing.
+
+## Verify the public website
+
+With the public rooms empty, run `npm run test:live -- --deployed` from a machine with Chromium installed. This opens real guest rooms and checks the public site, WebSockets, room removal and password handling. Set `EXPECTED_SHA` to the deployed commit to check the version before opening any rooms. The separate `--tunnel` test uses local game files and cannot confirm what Pages is serving.

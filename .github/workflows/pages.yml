@@ -1,0 +1,105 @@
+name: Check and publish Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    services:
+      db:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: directory
+          POSTGRES_PASSWORD: ci-only
+        ports: ['55432:5432']
+        options: >-
+          --health-cmd "pg_isready -U directory"
+          --health-interval 3s --health-timeout 3s --health-retries 15
+    env:
+      DB_PASSWORD: ci-only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      # GitHub serves commits from any fork through the parent repository, so check the pin is really on the game's main.
+      - name: Check the pinned game
+        run: |
+          git -C game fetch --quiet --filter=blob:none --unshallow origin main
+          git -C game merge-base --is-ancestor HEAD FETCH_HEAD
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npm run install:game -- --ignore-scripts
+      - run: npm test
+      - run: npm run review && npm run test:review && npm run test:favorites
+      - run: npx playwright-core install --with-deps chromium
+      - run: npm run build
+        id: site
+        env:
+          LIVE_MATCHES: ${{ vars.LIVE_MATCHES }}
+      - run: npm run test:pages
+      - run: npm run test:peer-seats
+      - name: Verify the directory without running match hosts
+        run: |
+          node server.mjs &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 8 --retry-delay 1 --retry-connrefused -fsS http://127.0.0.1:8088/api/rooms
+          npm run smoke -- --directory-only
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: ${{ steps.site.outputs.path }}
+
+  # Layout at six sizes and a real match in each engine, with software graphics.
+  browsers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: true
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: npx playwright-core install --with-deps ${{ matrix.browser }}
+      - run: npm run build
+      - run: xvfb-run -a npm run test:devices
+        env:
+          DEVICE_BROWSER: ${{ matrix.browser }}
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [checks, browsers]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish checked site
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

@@ -1,0 +1,16 @@
+node_modules/
+.env
+.DS_Store
+public/local-*
+*.log
+cloudflared.yml
+
+git-app.env
+*.private-key.pem
+dist/
+
+# Private connector credentials and operator overrides
+.cloudflared/
+cert.pem
+*.private.yml
+.env.local
