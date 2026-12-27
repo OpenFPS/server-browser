@@ -7,10 +7,10 @@ let sha='a'.repeat(40)
 const name='owner/fork'
 const read=async path=>{
   if(path.includes('/commits/'))return {sha}
-  if(path.includes('/contents/mods/quickdraw/config.json?ref='+sha))
-    return {type:'file',size:90,encoding:'base64',content:Buffer.from(JSON.stringify({title:'Rush',guns:['scout'],goal:2,seconds:30,radius:20})).toString('base64')}
+  if(path.includes('/contents/runtime/public/mod.js?ref='+sha))
+    return {type:'file',size:90,encoding:'base64',content:Buffer.from("export const info={name:'Rush',version:'1.2.3'}\nexport const createMode=()=>({})").toString('base64')}
   if(path.includes('/contents/'))return {type:'file',size:100,encoding:'base64',content:
-    Buffer.from('PUBLIC=true\nTYPE=range-v1\nVERSION=1.2.3\nTITLE=Rush\nMAP=yard\nMODE=Race\nDESCRIPTION=First to finish').toString('base64')}
+    Buffer.from('PUBLIC=true\nTYPE=mod-v1').toString('base64')}
   return {id:42,owner:{id:17},fork:true,full_name:name,default_branch:'main',
     parent:{full_name:game},stargazers_count:3}
 }

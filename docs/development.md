@@ -34,7 +34,7 @@ The directory polls trusted local ports every three seconds. The client refreshe
 ## Checks
 
 - `npm test` checks metadata, room status, fork discovery, the friends broker and the pinned game.
-- `npm run build && npm run test:pages` checks the combined site, favorites, discovery, tamper handling and both browser simulations.
+- `npm run build && npm run test:pages` checks the combined site, favorites, discovery, tamper handling and the browser simulation.
 - `npm run test:peer-seats` checks ten friends clients and host handoff on a fresh build.
 - `npm run test:devices` and `npm run test:touch` run the game’s own checks against the combined site.
 - `npm run build:live && npm run test:ratings` checks [votes, stars and sign-in](ratings.md) on the public site.
@@ -55,7 +55,7 @@ Players can join anonymously. Sign in to sync your favorites or submit a public 
 
 The local sign-in uses state, PKCE and an hour-long in-memory session. The server discards the GitHub access token after reading the user's ID and login. The public preview has no authentication routes.
 
-Fork the base repository under a personal account. Edit community.env at the root of the default branch, set PUBLIC=true and TYPE=range-v1, choose MOD, and fill in TITLE, DESCRIPTION, MODE, MAP and VERSION (for example 1.0.0). Commit only public data. The hosted catalog ignores local ports and cover filenames. The creator can submit or withdraw their own direct public fork. Discovery currently checks the first 500 forks. Organization publishing and nested forks are unsupported.
+Fork the base repository under a personal account. Put your game in runtime/public/mod.js and set PUBLIC=true in community.env, both on the default branch. The name, version and description come from the game itself, read in the sandbox. Commit only public data. The creator can submit or withdraw their own direct public fork. Discovery currently checks the first 500 forks. Organization publishing and nested forks are unsupported.
 
 ### Local operator review
 
@@ -64,10 +64,10 @@ Fork the base repository under a personal account. Edit community.env at the roo
 - Run `npm run review -- refresh` to refresh up to ten entries. Automatic checks run every 15 minutes. Changed commits and failed checks revoke approval. Results expire after 40 minutes. The public GitHub API can throttle these checks.
 - Run `npm run test:review` with PostgreSQL running and the directory initialized to exercise review state in a temporary table. GitHub tests use simulated responses.
 
-Approved releases link to source at the reviewed commit and display GitHub stars. The directory never downloads executable bundles or launches a fork. Metadata checks do not establish that a game is safe to run. Deployment verification, content scanning, browser isolation and abuse controls remain preconditions for automatic game launches.
+Approved releases link to source at the reviewed commit and display GitHub stars. The directory reads the game file in the sandbox and never launches it. Metadata checks do not establish that a game is safe to run. Deployment verification, content scanning, browser isolation and abuse controls remain preconditions for automatic game launches.
 
 ## Domain preview
 
 Run `npm run preview` to open [the read-only preview](http://127.0.0.1:8090/). It reads only approved releases from the directory on port 8088 and has no routes to gameplay, LAN room data, OAuth, or votes. It does not require database credentials.
 
-The template cloudflared.example.yml keeps the preview private and reserves three paths on api.counter-strike.community for the optional [live match pilot](live-matches.md). Validate offline with `cloudflared tunnel --config cloudflared.example.yml ingress validate`. After DNS delegation, use a private cloudflared.yml with the real tunnel ID and a credentials file outside the checkout. DNS and tunnel creation are separate deployment steps. Keep ports 8088, 8896, 8907 and 55432 private. The pilot uses WSS for internet matches. Internet WebRTC signaling and relay support remain future work.
+The template cloudflared.example.yml keeps the preview private and reserves its public paths on api.counter-strike.community for the optional [live match pilot](live-matches.md). Validate offline with `cloudflared tunnel --config cloudflared.example.yml ingress validate`. After DNS delegation, use a private cloudflared.yml with the real tunnel ID and a credentials file outside the checkout. DNS and tunnel creation are separate deployment steps. Keep ports 8088, 8896, 8907 and 55432 private. The pilot uses WSS for internet matches. Internet WebRTC signaling and relay support remain future work.

@@ -26,7 +26,7 @@ assert(modes.every(id=>initial.has(id)),'Start npm run live first')
 for(const room of initial.values())assert.equal(room.players,0,'Use empty test rooms')
 assert.equal((await fetch(api,{headers:{Origin:'https://example.org'}})).status,403)
 assert.equal((await fetch(api,{method:'POST'})).status,404)
-if(!deployed)for(const port of [8911,8912]){
+if(!deployed)for(const port of [8911]){
   for(const path of ['/','/community/status','/community/private'])
     assert.equal((await fetch('http://127.0.0.1:'+port+path)).status,404)
 }
@@ -55,7 +55,7 @@ async function setup(p,mode){
   await p.click('[data-room="'+mode+'"] .start')
   await p.click('#multiplayer')
   await p.waitForSelector('#roomName')
-  assert.equal(new URL(p.url()).pathname,mode==='classic'?'/dust2/':'/quickdraw/')
+  assert.equal(new URL(p.url()).pathname,'/dust2/')
   await p.setViewportSize({width:320,height:548})
   for(const option of ['private','friends','public']){
     await p.click('[data-kind='+option+']')
@@ -101,17 +101,17 @@ try{
       }else{
         await p.click('[data-room="'+session+'"] .joinLive')
       }
-      if(mode==='classic'&&n===0){
+      if(n===0){
         await p.click('#openArmory')
         await p.waitForSelector('#armory')
         assert(await p.evaluate(()=>getComputedStyle(document.querySelector('#panel')).backgroundImage.includes('linear-gradient')))
         await p.click('#dismiss')
       }
       await p.fill('#name','Test '+n)
-      await p.click(mode==='classic'?'#teamChoices button >> nth='+n:'#rangeJoin')
+      await p.click('#teamChoices button >> nth='+n)
       await p.waitForSelector('#hud:not([hidden])')
-      if(mode==='classic')await p.waitForSelector('#net[data-physics=ophysics]')
-      const labels='#score,#ammo,#status,#net,#task,#objective,#gear,#feed,#message,#radioLine'+(mode==='quickdraw'?',#rangeHud':'')
+      await p.waitForSelector('#net[data-physics=ophysics]')
+      const labels='#score,#ammo,#status,#net,#task,#objective,#gear,#feed,#message,#radioLine'
       const backgrounds=await p.locator(labels).evaluateAll(nodes=>nodes.filter(node=>{
         const css=getComputedStyle(node)
         return css.backgroundColor!=='rgba(0, 0, 0, 0)'||css.backgroundImage!=='none'
@@ -128,10 +128,6 @@ try{
     if(!remote)for(const p of clients)await p.waitForFunction(()=>document.querySelector('#net').textContent.includes('WebRTC'))
     else await new Promise(resolve=>setTimeout(resolve,3000))
     console.log(mode,'connected over',await Promise.all(clients.map(async p=>(await p.textContent('#net')).match(/Web\w+/)?.[0])))
-    if(mode==='quickdraw'){
-      await clients[0].mouse.click(640,380)
-      await clients[1].waitForFunction(()=>document.querySelector('#rangeHud').textContent.includes('Test 0'))
-    }
     await Promise.all(clients.map(p=>p.close()))
     await list.click('#retryLive')
     await list.locator('[data-room="'+session+'"]').waitFor({state:'detached'})
@@ -207,7 +203,7 @@ try{
     await list.getByText('API offline').waitFor()
     assert.equal(await list.locator('.joinLive').count(),0)
     await list.click('#all')
-    assert.equal(await list.locator('article a.start[href]').count(),2)
+    assert.equal(await list.locator('article a.start[href]').count(),modes.length)
     await list.unroute(api)
     await list.click("#live")
     await list.click('#retryLive')

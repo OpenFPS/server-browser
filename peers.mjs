@@ -159,7 +159,7 @@ export function servePeers(server,origin,host='127.0.0.1:8093',ice=turnProvider(
       if(id===0&&m.saved){
         const {seats,round,score}=m.saved
         if(!Array.isArray(seats)||seats.length<2||seats.length>10||seats.length%2||
-          room.mode==='quickdraw'&&seats.length!==10||!seats.includes(0)||
+          !seats.includes(0)||
           seats.some((n,j)=>n!==null&&(!Number.isSafeInteger(n)||n<0||n>=room.next||seats.indexOf(n)!==j))||
           !Number.isSafeInteger(round)||round<1||round>1000000||!Array.isArray(score)||score.length!==2||
           !score.every(n=>Number.isInteger(n)&&n>=0&&n<=10))return s.close(4010)

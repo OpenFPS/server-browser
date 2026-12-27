@@ -1,7 +1,7 @@
-import {preset} from './game/pages/preset.js'
-import {shop} from './game/runtime/public/catalog.js'
+import {readFileSync} from 'node:fs'
+import {kind,mostBytes} from './game/pages/listing.js'
+import {sandbox} from './game/runtime/sandbox.mjs'
 import {game as base} from './game/pages/project.js'
-const primary=Object.keys(shop).filter(id=>shop[id].slot===0&&shop[id].cap)
 import {createHash,randomBytes} from 'node:crypto'
 import {parseEnv} from 'node:util'
 
@@ -42,16 +42,14 @@ export async function inspect(name,owner,read=api) {
   const file=await read(path+'/contents/community.env?ref='+sha)
   if(file.type!=='file'||file.encoding!=='base64'||file.size>4096||file.content.length>6000)
     throw Error('Invalid manifest')
-  const raw=Buffer.from(file.content,'base64').toString('utf8')
-  const {PUBLIC,TYPE,MOD='quickdraw',TITLE:title,MODE:mode,MAP:map,DESCRIPTION:description,VERSION:version}=parseEnv(raw)
-  if(TYPE!=='range-v1'||!/^[a-z][a-z0-9-]{0,31}$/.test(MOD)||PUBLIC!=='true'||!/^\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(version)||
-     ![title,mode,map,description].every((s,i)=>s?.trim()&&s.length<=(i===3?240:60)&&!/[\x00-\x1f\u202a-\u202e\u2066-\u2069]/.test(s)))
-    throw Error('Missing or invalid public metadata')
-  const rules=await read(path+'/contents/mods/'+MOD+'/config.json?ref='+sha)
-  if(rules.type!=='file'||rules.encoding!=='base64'||rules.size>4096||rules.content.length>6000)
-    throw Error('Invalid SDK settings')
-  preset(JSON.parse(Buffer.from(rules.content,'base64').toString('utf8')),primary)
-  return {repo:repo.id,name,sha,title,mode,map,description,version,stars:repo.stargazers_count}
+  const {PUBLIC,TYPE}=parseEnv(Buffer.from(file.content,'base64').toString('utf8'))
+  if(TYPE!==kind||PUBLIC!=='true')throw Error('Not published')
+  const code=await read(path+'/contents/runtime/public/mod.js?ref='+sha)
+  if(code.type!=='file'||code.encoding!=='base64'||code.size>mostBytes||code.content.length>mostBytes*1.5)
+    throw Error('Invalid game file')
+  // What the game says about itself. Only the sandbox ever runs it.
+  const {info}=await sandbox(Buffer.from(code.content,'base64').toString('utf8'),{wasm:readFileSync('game/runtime/public/quickjs.wasm')})
+  return {repo:repo.id,name,sha,title:info.name,mode:'Community game',map:'de_dust2',description:info.description||'A game made from Classic Dust2.',version:info.version,stars:repo.stargazers_count}
 }
 
 export function auth({id,secret,origin,send=request,read=api}) {

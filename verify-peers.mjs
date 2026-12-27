@@ -28,7 +28,7 @@ async function page(){
   return p
 }
 try{
-  for(const slug of ['dust2','quickdraw']){
+  for(const slug of ['dust2']){
     const host=await page()
     await host.goto(site+slug+'/')
     await host.click('#multiplayer')
@@ -39,9 +39,9 @@ try{
     assert(/^#[a-f0-9]{48}$/.test(new URL(invite).hash))
     async function play(p,n){
       await p.fill('#name','Test '+n)
-      await p.click(slug==='dust2'?'#teamChoices button >> nth='+n:'#rangeJoin')
+      await p.click('#teamChoices button >> nth='+n)
       await p.waitForSelector('#hud:not([hidden])')
-      if(slug==='dust2')await p.waitForSelector('#net[data-physics=ophysics]')
+      await p.waitForSelector('#net[data-physics=ophysics]')
     }
     await play(host,0)
     for(const option of ['direct','relay']){
@@ -103,29 +103,5 @@ try{
       }
     }
   }
-  const host=await page()
-  const drill={title:'Community test',goal:4,seconds:45,radius:18,distances:[300,750],guns:['scout']}
-  const params=new URLSearchParams({preset:JSON.stringify(drill),fork:'example/test'})
-  await host.goto(site+'quickdraw/?'+params)
-  await host.click('#multiplayer')
-  assert.equal(await host.textContent('#roomTitle'),drill.title)
-  await host.click('#relay')
-  await host.waitForSelector('#roomLink')
-  const invite=await host.inputValue('#roomLink')
-  await host.click('#rangeJoin')
-  await host.waitForSelector('#hud:not([hidden])')
-  const guest=await page()
-  const altered=new URL(invite)
-  altered.searchParams.set('drill',JSON.stringify({...drill,goal:9}))
-  await guest.goto(altered.href)
-  await guest.click('#relay')
-  await guest.locator('#load').filter({hasText:/builds differ/}).waitFor()
-  await guest.goto(invite)
-  await guest.click('#relay')
-  await guest.locator('#roster').filter({hasText:/First to 4 targets/}).waitFor()
-  await guest.click('#rangeJoin')
-  await guest.waitForSelector('#hud:not([hidden])')
-  await Promise.all([guest.close(),host.close()])
-  console.log('Community drill matched settings, rejected edited invite and played')
   assert.deepEqual(errors,[])
 }finally{await b.close()}

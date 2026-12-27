@@ -4,12 +4,12 @@ The site at [counter-strike.community](https://counter-strike.community/): the s
 
 **Want to make a mod?** Fork [the game](https://github.com/counter-strike-community/game) instead. This repository runs the official site and is not meant for forking.
 
-![Classic and Quickdraw with server filters](docs/screenshots/browser.jpg)
+![Classic Dust2 and community games](docs/screenshots/browser.jpg)
 
 ## How it fits together
 
-- `game/` is a submodule pinned to one exact commit of the game. The site publishes that commit's engine and both of its games.
-- Shared rules such as release checks, preset limits and room links are imported from `game/pages/`, so there is only one copy.
+- `game/` is a submodule pinned to one exact commit of the game. The site publishes that commit's engine and its game.
+- Shared rules such as release checks and room links are imported from `game/pages/`, so there is only one copy.
 - Repository names and addresses are in `game/pages/project.js`.
 
 ## Run it locally

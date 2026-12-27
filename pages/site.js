@@ -1,4 +1,4 @@
-import {scan,rangeListing,readCatalog} from './forks.js'
+import {scan,readCatalog} from './forks.js'
 import {live} from './deployment.js'
 import {endpoints,parseRooms,sessionMode} from '../game/pages/live.js'
 import {project,fetchBytes,storageKey} from '../game/pages/policy.js'
@@ -71,10 +71,9 @@ async function rate(r,what,value){
   }
 }
 const search=$('[type=search]')
-const gamePath=r=>r.id==='classic'||r.info?'./dust2/':'./quickdraw/'
-const roomKey=r=>r.session||r.room||r.id
+const roomKey=r=>r.session||r.id
 const title=r=>r.maker?r.TITLE+' by '+r.maker:r.TITLE
-const format=r=>r.info?'Solo · Friends':r.preset?'Solo drill':r.id==='classic'?'Solo · 1v1–5v5':'Solo · 2–10'
+const format=r=>r.info?'Solo · Friends':'Solo · 1v1–5v5'
 const plural=(n,word)=>n+' '+word+(n===1?'':'s')
 function schedule(){
   clearTimeout(timer)
@@ -169,8 +168,7 @@ function render(){
     el('h2').textContent=r.label||r.TITLE
     const m=matches.get(roomKey(r))
     const full=m&&m.players===m.capacity
-    el('strong').textContent=multi?(full?'Full':'In match')+' · '+m.players+' / '+m.capacity:
-      r.preset&&m?'Solo · 2–10':format(r)
+    el('strong').textContent=multi?(full?'Full':'In match')+' · '+m.players+' / '+m.capacity:format(r)
     const star=el('.star')
     star.setAttribute('aria-label','Favorite '+title(r))
     star.setAttribute('aria-pressed',favorites.has(r.id))
@@ -191,18 +189,16 @@ function render(){
       button.onclick=()=>rate(r,'vote',on?0:value)
     }
     const action=el('.start')
-    const params=new URLSearchParams(r.info?link(r):r.preset?{fork:r.id,preset:JSON.stringify(r.preset)}:{})
-    if(!multi&&r.room&&matches.has(r.room))params.set('shared',r.room)
+    const params=new URLSearchParams(r.info?link(r):{})
     if(multi){
       if(!r.session)params.set('live','1')
       if(r.session)params.set('session',r.session)
-      if(r.room)params.set('room',r.room)
       action.classList.add('joinLive')
     }
     action.textContent=multi?full?'Full':'Join':directory.solo?'Play':'Host guide'
-    if(!multi||!full)action.href=directory.solo?gamePath(r)+(params.size?'?'+params:''):base+r.guide
+    if(!multi||!full)action.href=directory.solo?'./dust2/'+(params.size?'?'+params:''):base+r.guide
     action.setAttribute('aria-label',action.textContent+' '+(r.label||title(r)))
-    el('.find').hidden=multi||!!r.maker&&!matches.has(r.room)||!service
+    el('.find').hidden=multi||!!r.maker||!service
     el('.find').setAttribute('aria-label','Search for open games · '+title(r))
     el('.find').onclick=()=>{
       pick('live',r.id)
@@ -215,7 +211,7 @@ function render(){
       $('#title').textContent=r.label||r.TITLE
       $('#info p').textContent=r.DESCRIPTION
       $('.credit').textContent=(r.info?modLine(r.info).replace(/^.*?· /,'')+' · ':'')+(r.maker?r.name+' · v'+r.VERSION+' · '+r.sha.slice(0,8):format(r))+
-        (m?' · '+m.players+' of '+m.capacity+' players. Public matches run on the community host.':r.info?' · Runs in a sandbox. Not reviewed.':r.preset?' · Solo practice':'')
+        (m?' · '+m.players+' of '+m.capacity+' players. Public matches run on the community host.':r.info?' · Runs in a sandbox. Not reviewed.':'')
       dialog.showModal()
     }
     $('#games').append(card)
@@ -233,9 +229,9 @@ async function discover(manual=false){
   try{
     let shared
     if(service&&live==='public'&&!manual){
-      try{shared=await readCatalog(await json(service.api+'?catalog=1',524288,3500),directory.primary)}catch{}
+      try{shared=readCatalog(await json(service.api+'?catalog=1',524288,3500))}catch{}
     }
-    const {rows,failed}=shared||await scan(directory.primary)
+    const {rows,failed}=shared||await scan()
     for(const row of rows){
       if(!rooms.some(r=>r.id===row.id))
         rooms.push({...row,discovered:true})
@@ -252,10 +248,8 @@ async function start(){
     const saved=JSON.parse(readFavorites())
     if(Array.isArray(saved))favorites=new Set(saved.filter(id=>typeof id==='string'))
   }catch{}
-  if(directory.release)rooms.push(await rangeListing(directory.release,directory.primary))
   rooms.push(
-    {id:'classic',solo:directory.solo===true,TITLE:'Classic Dust2',MAP:'de_dust2',MODE:'Bomb defusal',DESCRIPTION:'Choose a team, customize your loadout and attack or defend two bomb sites.',cover:'classic-team4',guide:'/blob/main/docs/development.md#classic-runtime'},
-    {id:'quickdraw',solo:directory.solo===true,TITLE:'Quickdraw',MAP:'Long A',MODE:'Target race',DESCRIPTION:'Win ten targets with rotating weapons. Compare your accuracy and response time after each round.',cover:'quickdraw',guide:'/tree/main/mods/quickdraw'})
+    {id:'classic',solo:directory.solo===true,TITLE:'Classic Dust2',MAP:'de_dust2',MODE:'Bomb defusal',DESCRIPTION:'Choose a team, customize your loadout and attack or defend two bomb sites.',cover:'classic-team4',guide:'/blob/main/docs/development.md#classic-runtime'})
   for(const button of document.querySelectorAll('nav button')){
     button.disabled=false
     button.onclick=()=>pick(button.id)

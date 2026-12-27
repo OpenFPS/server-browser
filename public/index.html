@@ -43,25 +43,19 @@
     <div class="steps">
       <h3>1　Create your fork</h3>
       <div class="resources"><a href="https://github.com/__GAME__/fork" target="_blank" rel="noreferrer">Fork on GitHub ↗</a>
-      <a href="https://github.com/__GAME__/tree/main/mods/quickdraw" target="_blank" rel="noreferrer">Mod guide ↗</a></div>
-      <p>For a static game, enable workflows in <b>Actions</b>, then select <b>Settings → Pages → GitHub Actions</b>. Tune <kbd>mods/quickdraw/config.json</kbd> and commit to <kbd>main</kbd> to publish both 3D games. Open the deployment in Actions to play.</p>
+      <a href="https://github.com/__GAME__/blob/main/docs/sdk.md#mods" target="_blank" rel="noreferrer">Mod guide ↗</a></div>
+      <p>For a static game, enable workflows in <b>Actions</b>, then select <b>Settings → Pages → GitHub Actions</b>. Put your game in <kbd>runtime/public/mod.js</kbd> and commit to <kbd>main</kbd> to publish it. Open the deployment in Actions to play.</p>
       <a href="https://github.com/__GAME__#publish-on-github-pages" target="_blank" rel="noreferrer">Pages publishing guide ↗</a>
-      <p>For a local 3D mod with the included Dust2 runtime, run these commands from your clone.</p>
+      <p>To play it on your own computer first, run these commands from your clone.</p>
       <pre><code>npm ci --prefix runtime
-npm run mod:create -- precision-club 8910
-npm run mod -- precision-club</code></pre>
+npm run mod:check -- runtime/public/mod.js
+npm run classic</code></pre>
       <h3>2　Add your public listing</h3>
-      <p>Edit <kbd>community.env</kbd> in the root of your fork. Set PUBLIC=true to list your SDK preset. The MOD value selects a folder in mods/. Replace the sample details and commit the file to your default branch. Keep credentials out of this file.</p>
+      <p>Edit <kbd>community.env</kbd> in the root of your fork. Set PUBLIC=true and commit the file to your default branch. The name, version and description come from the game itself. Keep credentials out of this file.</p>
       <pre><code>PUBLIC=true
-TYPE=range-v1
-MOD=precision-club
-VERSION=1.0.0
-TITLE="Precision Club"
-MAP=de_dust2
-MODE="Target race"
-DESCRIPTION="Six targets on Long A."</code></pre>
+TYPE=mod-v1</code></pre>
       <h3>3　Check the browser</h3>
-      <p>Choose <b>Community → Refresh forks</b> in the browser. Only SDK presets are playable. To submit source to this local directory, sign in above as the fork owner and choose <b>Submit latest</b>. A new commit requires a fresh review.</p>
+      <p>Choose <b>Refresh games</b> in the browser. To submit source to this local directory, sign in above as the fork owner and choose <b>Submit latest</b>. A new commit requires a fresh review.</p>
       <details><summary>Configure GitHub sign-in on your host</summary>
         <p><a href="https://github.com/settings/applications/new" target="_blank" rel="noreferrer">Register an OAuth app ↗</a> using these homepage and callback URLs.</p>
         <pre><code id="callbacks">http://127.0.0.1:8088/
@@ -76,7 +70,7 @@ GITHUB_CLIENT_SECRET=your_client_secret</code></pre>
     <div>
       <small>For creators</small>
       <h2>Host your own server</h2>
-      <p>Fork this repository on GitHub to run a community server. Build a 3D mode like Quickdraw with the included Dust2 runtime. Customize the rules, weapons and lobby, then share your fork.</p>
+      <p>Fork this repository on GitHub to run a community server. Build any mode you like with the included Dust2 runtime. Customize the rules, weapons and lobby, then share your fork.</p>
     </div>
     <div class="links">
       <a class="play" href="https://github.com/__GAME__/fork" rel="noreferrer">Fork on GitHub ↗</a>

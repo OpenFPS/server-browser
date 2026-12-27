@@ -18,7 +18,7 @@ try{
   await client.query('BEGIN')
   await client.query('CREATE TEMP TABLE favorites(owner bigint, listing text, PRIMARY KEY(owner,listing))')
   await client.query('CREATE TEMP TABLE releases(repo bigint, owner bigint, info jsonb, approved text, checked timestamptz)')
-  const handler=await creators(client,8088,new Set(['classic','quickdraw']))
+  const handler=await creators(client,8088,new Set(['classic','example']))
   async function call(url,cookie='',method='GET',from=origin){
     const result={}
     const res={writeHead(code,headers){result.code=code;result.cookie=headers['Set-Cookie'].split(';')[0];result.location=headers.Location},end(){}}
