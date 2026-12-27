@@ -21,9 +21,15 @@
     <button disabled id="create" aria-pressed="false">Publish</button>
   </nav>
   <div id="panelList">
+    <div class="lists" id="lists" role="group" aria-label="Order" hidden>
+      <button data-list="" aria-pressed="true">Every game</button>
+      <button data-list="week" aria-pressed="false">Top this week</button>
+      <button data-list="stars" aria-pressed="false">Most starred</button>
+    </div>
     <div class="tools">
       <input type="search" aria-label="Search games" placeholder="Search name, map or mode">
       <label hidden id="openLabel"><input type="checkbox" id="openOnly">Open seats only</label>
+      <label hidden id="poorLabel"><input type="checkbox" id="showPoor"><span></span></label>
       <button id="retryLive" hidden>↻ Refresh</button>
     </div>
     <div id="columns" aria-hidden="true"><span>Game</span><span>Map</span><span>Modes</span><span>Actions</span></div>
@@ -43,15 +49,16 @@
     <a href="https://github.com/__GAME__/blob/main/docs/sdk.md">SDK guide ↗</a>
     <a href="https://github.com/__GAME__/blob/main/AGENTS.md">Agent instructions ↗</a>
   </section>
-  <footer><span id="hint">★ Favorites are saved on this device</span><a href="https://github.com/__GAME__" id="source">Source on GitHub ↗</a></footer>
+  <footer><span id="hint">★ Favorites are saved on this device</span><span id="account" hidden></span><a href="https://github.com/__GAME__" id="source">Source on GitHub ↗</a></footer>
 </main>
 <template>
   <article>
     <div class="title"><button class="star">★</button><img alt=""><div><h2></h2><small></small></div></div>
     <code></code><strong></strong>
-    <div class="actions"><a class="start"></a><button class="find">Find games</button><button class="details">Info</button></div>
+    <div class="actions"><button class="up vote" hidden>▲</button><button class="down vote" hidden>▼</button><a class="start"></a><button class="find">Find games</button><button class="details">Info</button></div>
   </article>
 </template>
 <dialog id="info" aria-labelledby="title"><h2 id="title"></h2><p></p><div class="credit"></div><button autofocus>Close</button></dialog>
+<dialog id="signIn" aria-labelledby="signTitle"><h2 id="signTitle">Sign in to vote</h2><p></p><div class="actions"><a class="start" id="github">Continue with GitHub</a><button>Not now</button></div></dialog>
 <script type="module" src="./r/pending/site.js"></script>
 </html>

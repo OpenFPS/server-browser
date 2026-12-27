@@ -8,6 +8,7 @@ cloudflared.yml
 git-app.env
 *.private-key.pem
 dist/
+community.db*
 
 # Private connector credentials and operator overrides
 .cloudflared/

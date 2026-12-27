@@ -5,16 +5,20 @@ import {matchRelay} from './turn.mjs'
 import {createServer} from 'node:http'
 import {fork} from 'node:child_process'
 import {resolve} from 'node:path'
-import {localOrigin,modes,parseRooms,presetLimit,sessionMode,siteOrigins} from './game/pages/live.js'
+import {localOrigin,modes,parseRooms,presetLimit,publicOrigin,sessionMode,siteOrigins} from './game/pages/live.js'
 import {preview} from './live-preview.mjs'
 import {scan,catalog} from './pages/forks.js'
+import {community,credentials,store} from './community.mjs'
 import {shop} from './game/runtime/public/catalog.js'
 const primary=Object.keys(shop).filter(id=>shop[id].slot===0&&shop[id].cap)
-let presets=[],published,scannedAt=0
+let presets=[],published,scannedAt=0,games=new Set()
+const ratings=store(process.env.COMMUNITY_DB||'community.db')
 // Only data from opted-in, current SDK releases. No client-selected URLs or code.
 async function discover(){
   try{
-    const {rows,failed}=await scan(primary)
+    const {rows:all,failed}=await scan(primary),removed=new Set(ratings.removed().map(r=>r.game))
+    const rows=all.filter(row=>!removed.has(row.id))
+    games=new Set(rows.map(row=>row.id))
     published=JSON.stringify(catalog(rows,failed))
     scannedAt=Date.now()
     presets=rows.filter(row=>row.room).slice(0,presetLimit).map(({room,preset})=>({room,preset}))
@@ -30,9 +34,13 @@ const site=!production&&process.argv.includes('--preview')?preview():null
 const address='127.0.0.1'
 const seen=new Map(),children=new Set()
 let stopping=false
+const app=credentials()
+if(production)console.log(app?'Votes with GitHub sign-in are on':'Votes are off. See docs/ratings.md')
+const rate=community({ratings,app,site:origin,self:production?publicOrigin:'http://'+address+':8093',listed:()=>games})
 const api=createServer((req,res)=>{
   res.setHeader('Cache-Control','no-store')
   res.setHeader('X-Content-Type-Options','nosniff')
+  if(req.headers.host===address+':8093'&&rate(req,res))return
   const listing=req.url==='/v1/rooms?catalog=1'
   if(req.headers.host!==address+':8093'||(!listing&&req.url!=='/v1/rooms')||req.method!=='GET'){
     res.writeHead(404);return res.end()
@@ -66,6 +74,7 @@ function stop(code){
   stopRelay()
   site?.close()
   api.close()
+  ratings.close()
   for(const child of children)child.kill()
 }
 process.once('SIGTERM',()=>stop(0))

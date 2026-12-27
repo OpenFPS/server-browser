@@ -6,7 +6,7 @@ Clone with `git clone --recurse-submodules`. In an existing clone, run `git subm
 
 ## Run the server browser
 
-Use Node 22.12 or newer and Docker Compose. Run these commands from the repository root on macOS or Linux.
+Use Node 22.13 or newer and Docker Compose. Run these commands from the repository root on macOS or Linux.
 
 ```sh
 npm ci
@@ -37,6 +37,7 @@ The directory polls trusted local ports every three seconds. The client refreshe
 - `npm run build && npm run test:pages` checks the combined site, favorites, discovery, tamper handling and both browser simulations.
 - `npm run test:peer-seats` checks ten friends clients and host handoff on a fresh build.
 - `npm run test:devices` and `npm run test:touch` run the game’s own checks against the combined site.
+- `npm run build:live && npm run test:ratings` checks [votes, stars and sign-in](ratings.md) on the public site.
 - `npm run test:favorites` and `npm run test:review` use temporary database tables. Start PostgreSQL first.
 - `npm run test:preview` checks that a running preview exposes nothing private.
 - With the directory and a game running, `npm run smoke` exercises search, favorites, voting, layout and game navigation. Set BROWSER_URL for LAN testing. It casts temporary votes and clears them on success.

@@ -62,7 +62,7 @@ On a touchscreen, open **Aim & display → Auto-shoot on enemy**. Keep a finger 
 
 ## Try it locally
 
-Use Node 22.12 or newer. From the repository root run the following.
+Use Node 22.13 or newer. From the repository root run the following.
 
 ```sh
 npm ci
@@ -106,12 +106,13 @@ If Classic displays **Reduced physics**, the host switched to sweep collisions. 
 | --- | --- | --- |
 | 8091 | None | Local preview of the generated Pages artifact |
 | 8093 | GET /v1/rooms and WebSocket upgrade | Occupancy, friends signaling and relay |
+| 8093 | /v1/community and the paths under it | [Votes, stars and GitHub sign-in](ratings.md) |
 | 8911 | WebSocket /v1/play/classic | Classic simulation |
 | 8912 | WebSocket /v1/play/quickdraw | Quickdraw simulation |
 
 The parent starts two fixed child processes with a minimal environment. Each reports occupancy on changes and every two seconds. The directory removes a room after 5.5 seconds without a report. A child exit clears its entry immediately and schedules a restart with backoff. A full room stays visible with its join link disabled.
 
-The directory returns only a version and an array of id, players, capacity and active. It accepts no submissions. The browser builds launch paths from known IDs. It discards unexpected fields, including links. When data fails validation or a refresh fails it removes the join links until a successful refresh. No LAN status, private rooms, profiles, votes, host controls, cookies or database credentials are required.
+The room list returns only a version and an array of id, players, capacity and active. It accepts no submissions. The browser builds launch paths from known IDs. It discards unexpected fields, including links. When data fails validation or a refresh fails it removes the join links until a successful refresh. No LAN status, private rooms, profiles, host controls, cookies or database credentials are required. Votes are separate, and the room list works without them.
 
 ## Prepare a public pilot
 
@@ -128,7 +129,7 @@ A fork can request a public room by adding `MULTIPLAYER=true` alongside `PUBLIC=
 
 Every validated drill can also use **Play → Multiplayer** for a friends room without occupying a dedicated slot. The invitation includes public settings. Both clients check the configuration and bind it to the build before joining. An edited link cannot join a game configured with different rules.
 
-The public browser fetches the cached catalog from `GET /v1/rooms?catalog=1` and verifies each release again. The service refreshes every ten minutes and stops serving cached entries after fifteen minutes. **Refresh forks** queries GitHub directly. When the API cannot supply a catalog the static browser falls back to GitHub.
+The public browser fetches the cached catalog from `GET /v1/rooms?catalog=1` and verifies each release again. The service refreshes every ten minutes and stops serving cached entries after fifteen minutes. **Refresh games** queries GitHub directly. When the API cannot supply a catalog the static browser falls back to GitHub.
 
 In All, select Find games to filter Multiplayer. Choose Join to enter a running game. The Multiplayer tab shows rooms with open seats by default. API timing includes the directory response and transport overhead. The in-game HUD measures game round trips. Counts exclude bots and spectators. No player names are sent to the directory.
 

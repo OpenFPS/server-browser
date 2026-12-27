@@ -4,7 +4,7 @@ credentials-file: /replace/with/local/tunnel-credentials.json
 ingress:
   # Enable only with dedicated rooms started using npm run live -- --public.
   - hostname: api.counter-strike.community
-    path: ^/v1/rooms$
+    path: ^/v1/(rooms|community(/[a-z]+)?)$
     service: http://127.0.0.1:8093
     originRequest:
       httpHostHeader: 127.0.0.1:8093

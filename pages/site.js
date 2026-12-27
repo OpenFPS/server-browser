@@ -4,6 +4,7 @@ import {endpoints,parseRooms,sessionMode} from '../game/pages/live.js'
 import {project,fetchBytes,storageKey} from '../game/pages/policy.js'
 const $=selector=>document.querySelector(selector)
 import {game} from '../game/pages/project.js'
+import {readCommunity,ranked,poor,rating} from './rank.js'
 import {link} from '../game/pages/listing.js'
 import {modLine} from '../game/runtime/public/mod-info.js'
 const base='https://github.com/'+game
@@ -24,6 +25,51 @@ function saveFavorites(){
 const service=endpoints(live,location.origin)
 let matches=new Map(),pending=false,timer,failures=0,selected=''
 const dialog=$('#info')
+// Votes and stars from the match host. Without them the page works as before.
+const ratings=service?.api.replace('/v1/rooms','/v1/community')
+let community=null,order=''
+const about=r=>community?.games.get(r.id),mine=r=>community?.mine.get(r.id)
+async function talk(path='',method='GET'){
+  const res=await fetch(ratings+path,{method,credentials:'include',referrerPolicy:'no-referrer',cache:'no-store',signal:AbortSignal.timeout(6000)})
+  const text=await res.text()
+  if(text.length>1048576)throw Error('Too large')
+  const data=JSON.parse(text)
+  if(!res.ok)throw Object.assign(Error(typeof data.error==='string'?data.error.slice(0,120):'Unavailable'),{status:res.status})
+  community=readCommunity(data)
+  // Stars given on another device.
+  for(const [id,own] of community.mine)if(own.star)favorites.add(id)
+  account()
+  render()
+}
+function account(){
+  const box=$('#account')
+  box.hidden=!community?.signIn
+  box.replaceChildren()
+  if(box.hidden)return
+  if(!community.login){
+    const a=document.createElement('a')
+    a.href=ratings+'/login';a.textContent='Sign in with GitHub to vote'
+    return box.append(a)
+  }
+  const out=document.createElement('button')
+  out.textContent='Sign out';out.onclick=()=>talk('/logout','POST').catch(()=>{})
+  box.append('Signed in as '+community.login+' ',out)
+}
+const usual='One vote per person keeps the lists fair. We only read your public GitHub name, and you can play without signing in.'
+function signIn(title='Sign in to vote',text=usual,again=true){
+  $('#signTitle').textContent=title;$('#signIn p').textContent=text
+  $('#github').hidden=!again;$('#github').href=ratings+'/login'
+  $('#signIn button').textContent=again?'Not now':'Close'
+  if(!$('#signIn').open)$('#signIn').showModal()
+}
+async function rate(r,what,value){
+  if(!community.login)return signIn()
+  try{await talk('/rate?'+new URLSearchParams({game:r.id,[what]:value}),'POST')}
+  catch(error){
+    if(error.status===401)return signIn()
+    signIn('That did not count',error.status?error.message:'The match host did not answer. Try again later.',false)
+  }
+}
 const search=$('[type=search]')
 const gamePath=r=>r.id==='classic'||r.info?'./dust2/':'./quickdraw/'
 const roomKey=r=>r.session||r.room||r.id
@@ -81,6 +127,7 @@ function render(){
   $('#openLabel').hidden=!multi
   $('#retryLive').hidden=!service||!multi
   $('#columns span:nth-child(3)').textContent=multi?'Players':'Modes'
+  $('#lists').hidden=tab!=='all'||!community?.signIn
   $('#discovery').hidden=tab!=='all'||!directory.solo
   const q=search.value.trim().toLowerCase()
   const list=multi?[...matches].flatMap(([id,m])=>{
@@ -88,13 +135,19 @@ function render(){
     const mode=sessionMode(id)
     const game=rooms.find(r=>roomKey(r)===(mode||id))
     return game?[mode?{...game,session:id,label:m.name}:game]:[]
-  }):rooms
+  }):tab==='all'&&order&&community?.signIn?ranked(rooms,community.games,order):rooms
   const visible=list.filter(r=>{
     const m=matches.get(roomKey(r))
     if(multi&&(!m||selected&&selected!==r.id||$('#openOnly').checked&&m.players===m.capacity))return false
     if(tab==='saved'&&!favorites.has(r.id))return false
+    if(community?.removed.has(r.id))return false
     return [r.label||'',r.TITLE,r.MAP,r.MODE,r.id,format(r)].some(v=>v.toLowerCase().includes(q))
   })
+  // Most people who tried these did not like them. Your own favorites stay.
+  const low=tab==='all'?visible.filter(r=>poor(about(r))&&!favorites.has(r.id)):[]
+  if(!$('#showPoor').checked)for(const r of low)visible.splice(visible.indexOf(r),1)
+  $('#poorLabel').hidden=!low.length
+  $('#poorLabel span').textContent='Show '+plural(low.length,'low-rated game')
   const focus=document.activeElement
   const active=focus.closest('article')?.dataset.room
   $('#games').replaceChildren()
@@ -103,6 +156,8 @@ function render(){
   $('#notice').textContent=multi&&!service?'Multiplayer is available on the official live deployment.':
     multi&&failures?'Live directory unavailable. Play solo from All.':
     tab==='saved'&&!favorites.size?'Select a star beside a game to save it here.':
+    order==='week'&&tab==='all'&&!q?'No votes this week yet. Play something and be the first.':
+    order==='stars'&&tab==='all'&&!q?'No stars yet. Give the first one.':
     multi?'No matching public games. To host, choose a game in All and select Multiplayer in its lobby.':'No matching games.'
   for(const r of visible){
     const card=$('template').content.firstElementChild.cloneNode(true)
@@ -110,7 +165,7 @@ function render(){
     const el=s=>card.querySelector(s)
     el('img').src='./'+r.cover+'.jpg'
     el('code').textContent=r.MAP
-    el('small').textContent=r.session?r.TITLE+' · '+r.MODE:r.maker?'by '+r.maker+' · '+r.MODE:r.MODE
+    el('small').textContent=r.session?r.TITLE+' · '+r.MODE:r.maker?'by '+r.maker+' · '+(r.info&&community?.signIn?rating(about(r)):r.MODE):r.MODE
     el('h2').textContent=r.label||r.TITLE
     const m=matches.get(roomKey(r))
     const full=m&&m.players===m.capacity
@@ -120,10 +175,20 @@ function render(){
     star.setAttribute('aria-label','Favorite '+title(r))
     star.setAttribute('aria-pressed',favorites.has(r.id))
     star.onclick=()=>{
-      if(!favorites.delete(r.id))favorites.add(r.id)
+      const on=!favorites.delete(r.id)
+      if(on)favorites.add(r.id)
       const saved=saveFavorites()
       render()
+      // Signed in, it counts for everybody's list too.
+      if(r.maker&&community?.login&&on!==!!mine(r)?.star)rate(r,'star',Number(on))
       if(!saved){$('#notice').hidden=false;$('#notice').textContent='Storage disabled. Favorites only last until reload.'}
+    }
+    if(r.maker&&community?.signIn&&!multi)for(const [name,value] of [['up',1],['down',-1]]){
+      const button=el('.'+name),on=mine(r)?.vote===value
+      button.hidden=false
+      button.setAttribute('aria-pressed',on)
+      button.setAttribute('aria-label',(value>0?'Good game · ':'Bad game · ')+title(r))
+      button.onclick=()=>rate(r,'vote',on?0:value)
     }
     const action=el('.start')
     const params=new URLSearchParams(r.info?link(r):r.preset?{fork:r.id,preset:JSON.stringify(r.preset)}:{})
@@ -175,7 +240,7 @@ async function discover(manual=false){
       if(!rooms.some(r=>r.id===row.id))
         rooms.push({...row,discovered:true})
     }
-    status.textContent=rows.length+' community games'+(failed?' · '+failed+' unavailable or out of date':'')
+    status.textContent=plural(rows.length,'community game')+(failed?' · '+failed+' unavailable or out of date':'')
     render()
   }catch{status.textContent='GitHub unavailable or rate limited. Try again later.'}
   finally{$('#scan').disabled=false}
@@ -197,10 +262,24 @@ async function start(){
   }
   $('#info button').onclick=()=>dialog.close()
   search.oninput=()=>{selected='';render()}
-  $('#openOnly').onchange=render
+  $('#openOnly').onchange=$('#showPoor').onchange=render
+  for(const button of document.querySelectorAll('#lists button'))button.onclick=()=>{
+    order=button.dataset.list
+    for(const b of document.querySelectorAll('#lists button'))b.setAttribute('aria-pressed',b===button)
+    render()
+  }
+  $('#signIn button').onclick=()=>$('#signIn').close()
   $('#retryLive').onclick=refreshMatches
-  $('#scan').onclick=()=>discover(true)
+  $('#scan').onclick=()=>{discover(true);if(ratings)talk().catch(()=>{})}
   if(service){
+    talk().catch(()=>{})
+    // Back from GitHub.
+    const came=new URLSearchParams(location.search).get('signin')
+    if(came){
+      history.replaceState(null,'',location.pathname)
+      const why={failed:'GitHub did not confirm the sign-in. Try again.',new:'Your GitHub account is less than two weeks old. You can play now and vote later.',busy:'Too many attempts. Try again in ten minutes.'}
+      if(Object.hasOwn(why,came))signIn('Not signed in',why[came],came==='failed')
+    }
     document.addEventListener('visibilitychange',()=>document.hidden?clearTimeout(timer):refreshMatches())
     refreshMatches()
   }else $('#health').textContent='Local catalog'

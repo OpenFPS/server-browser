@@ -35,4 +35,4 @@ git commit -m "Update the game" game
 
 Push the branch and open a pull request. Every test runs against the new pin, and CI refuses a commit that isn't on the game's `main`.
 
-[Development](docs/development.md) · [Live matches](docs/live-matches.md) · [Cloudflare](docs/cloudflare.md) · [Domain](docs/domain.md) · [License](LICENSE) · [Licensing and distribution](LICENSING.md)
+[Development](docs/development.md) · [Live matches](docs/live-matches.md) · [Votes and moderation](docs/ratings.md) · [Cloudflare](docs/cloudflare.md) · [Domain](docs/domain.md) · [License](LICENSE) · [Licensing and distribution](LICENSING.md)

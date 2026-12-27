@@ -103,6 +103,14 @@ footer{margin:16px 0;font-size:13px;gap:10px;flex-wrap:wrap}
  #openLabel{flex-basis:100%}
 }
 
+.lists{display:flex;gap:4px;margin-bottom:12px;flex-wrap:wrap}
+.lists button{min-height:40px;padding:0 16px;font:600 14px var(--ui)}
+#poorLabel{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
+#showPoor{accent-color:var(--brass);width:17px;min-height:18px;margin:0}
+#account{display:inline-flex;align-items:center;gap:10px}
+#account :is(a,button){color:var(--brass);min-height:44px;display:inline-flex;align-items:center;font-size:13px}
+#signIn .actions{justify-content:start;margin-top:18px}
+
 /* Classic server-browser window: olive panels, hard bevels and yellow labels,
    with modern spacing, focus rings and touch targets. */
 body:has(#games){--brass:#e2cf6b;--panel:#4c5844;--panel-lo:#3e4637;--list:#2f372b;--select:#6b6a2f;
@@ -130,6 +138,10 @@ body:has(#games) .bar svg,body:has(#games) .bar b span{color:var(--brass)}
 #games small{color:var(--muted)}
 #games .star{color:#98a48d}
 .actions>*,#retryLive,#info button{background:var(--panel);border:0;box-shadow:var(--raised);border-radius:0;font-weight:600}
+.actions>.vote{min-width:40px;padding:0;flex:none}
+:is(.vote,.lists button)[aria-pressed=true]{color:var(--brass);box-shadow:var(--sunk);background:var(--panel-lo)}
+.lists button{background:var(--panel);border:0;box-shadow:var(--raised);color:#e6ebdf}
+#signIn{background:var(--panel);border:0;box-shadow:var(--raised),0 24px 70px #000a;border-radius:0}
 .actions .start[href]{background:var(--brass);color:#20240f;border:0;box-shadow:inset 1px 1px #f7eeb4,inset -1px -1px #6d6327}
 .actions .start[href]:hover{background:#f0df83}
 :is(.actions>*,#retryLive,#info button):active{box-shadow:var(--sunk)}
