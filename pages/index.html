@@ -16,9 +16,9 @@
   <div id="matchStatus" role="status"><span id="health">Checking API</span><span id="players"></span><span id="latency" title="Directory round trip, including server response time"></span></div>
 </div></header>
 <main class="wrap">
-  <div class="heading"><h1>Server browser</h1><span id="total"></span></div>
+  <h1 class="spoken">OpenFPS games</h1>
   <nav aria-label="Game filters">
-    <button disabled id="all" aria-pressed="true">All</button>
+    <button disabled id="all" aria-pressed="true">Browse</button>
     <button disabled id="live" aria-pressed="false">Multiplayer</button>
     <button disabled id="saved" aria-pressed="false">Favorites</button>
     <button disabled id="create" aria-pressed="false">Publish</button>
@@ -34,6 +34,11 @@
       <label hidden id="openLabel"><input type="checkbox" id="openOnly">Open seats only</label>
       <label hidden id="poorLabel"><input type="checkbox" id="showPoor"><span></span></label>
       <button id="retryLive" hidden>↻ Refresh</button>
+      <span id="total" role="status"></span>
+      <div id="views" role="group" aria-label="View">
+        <button data-view="grid" aria-label="Grid" title="Grid"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 1h7v7H1zM10 1h7v7h-7zM1 10h7v7H1zM10 10h7v7h-7z"/></svg></button>
+        <button data-view="list" aria-label="List" title="List"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M1 2h16v3H1zM1 7.5h16v3H1zM1 13h16v3H1z"/></svg></button>
+      </div>
     </div>
     <div id="columns" aria-hidden="true"><span>Game</span><span>Map</span><span>Modes</span><span>Actions</span></div>
     <p role="status" id="notice">Loading the directory…</p>
@@ -42,7 +47,7 @@
   </div>
   <section id="host" hidden>
     <h2>Publish your own game</h2>
-    <p>Start from Dust2 and turn it into anything: other rules, weapons, speeds, scoring or goals. Gun game, hide and seek, slow motion, or something nobody has played yet. It is one file, and players find it here under your name.</p>
+    <p>Start from Dust2 and turn it into anything: other rules, weapons, speeds, scoring or goals. Gun game, hide and seek, slow motion, or something nobody has played yet.</p>
     <ol>
       <li><a href="https://github.com/__GAME__/fork">Fork the game ↗</a> as a public project. Enable workflows under Actions, and choose Settings → Pages → GitHub Actions.</li>
       <li>Write your game in <code>runtime/public/mod.js</code>, or ask a coding agent:<blockquote>Read AGENTS.md and docs/sdk.md. Help me turn Dust2 into my own game. Ask me what I have in mind, write it in runtime/public/mod.js, and test it with npm run mod:check and in a browser. Then set PUBLIC=true in community.env.</blockquote></li>

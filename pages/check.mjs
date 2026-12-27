@@ -30,7 +30,24 @@ try{
     await p.setViewportSize({width,height:820})
     assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
   }
-  assert.deepEqual(await p.locator('nav button').allTextContents(),['All','Multiplayer','Favorites','Publish'])
+  assert.deepEqual(await p.locator('nav button').allTextContents(),['Browse','Multiplayer','Favorites','Publish'])
+  // The grid is what people see first. The list is one click away and stays.
+  const views=()=>p.evaluate(()=>[document.querySelector('#games').classList.contains('grid'),getComputedStyle(document.querySelector('#columns')).display!=='none'])
+  await p.setViewportSize({width:1280,height:820})
+  assert.deepEqual(await views(),[true,false])
+  assert.equal(await p.textContent('#total'),'1 game')
+  await p.click('#saved')
+  assert.equal(await p.textContent('#total'),'0 favorites')
+  await p.click('#all')
+  await p.click('[data-view=list]')
+  await p.reload()
+  await p.waitForSelector('article')
+  assert.deepEqual(await views(),[false,true])
+  for(const width of [1440,390,320]){
+    await p.setViewportSize({width,height:820})
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+  await p.click('[data-view=grid]')
   await p.locator('.details').first().click()
   await p.waitForSelector('dialog[open]')
   await p.keyboard.press('Escape')

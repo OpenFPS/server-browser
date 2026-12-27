@@ -22,6 +22,13 @@ function saveFavorites(){
   try{localStorage.setItem(favoritesKey,JSON.stringify([...favorites]));return true}catch{return false}
 }
 const service=endpoints(live,location.origin)
+// Covers in a grid, or one game per line. Remembered on this device.
+const viewKey='cc:v1:view'
+function show(view){
+  $('#games').classList.toggle('grid',view==='grid')
+  $('#columns').hidden=view==='grid'
+  for(const button of document.querySelectorAll('#views button'))button.setAttribute('aria-pressed',button.dataset.view===view)
+}
 let matches=new Map(),pending=false,timer,failures=0,selected=''
 const dialog=$('#info')
 // Votes and stars from the match host. Without them the page works as before.
@@ -121,7 +128,6 @@ function render(){
   const multi=tab==='live'
   $('#panelList').hidden=tab==='create'
   $('#host').hidden=tab!=='create'
-  $('#total').hidden=tab==='create'
   $('#openLabel').hidden=!multi
   $('#retryLive').hidden=!service||!multi
   $('#columns span:nth-child(3)').textContent=multi?'Players':'Modes'
@@ -149,14 +155,14 @@ function render(){
   const focus=document.activeElement
   const active=focus.closest('article')?.dataset.room
   $('#games').replaceChildren()
-  $('#total').textContent=plural(visible.length,multi?'room':'game')
+  $('#total').textContent=plural(visible.length,multi?'open room':tab==='saved'?'favorite':'game')
   $('#notice').hidden=!!visible.length
   $('#notice').textContent=multi&&!service?'Multiplayer is available on the official live deployment.':
-    multi&&failures?'Live directory unavailable. Play solo from All.':
+    multi&&failures?'Live directory unavailable. Play solo from Browse.':
     tab==='saved'&&!favorites.size?'Select a star beside a game to save it here.':
     order==='week'&&tab==='all'&&!q?'No votes this week yet. Play something and be the first.':
     order==='stars'&&tab==='all'&&!q?'No stars yet. Give the first one.':
-    multi?'No matching public games. To host, choose a game in All and select Multiplayer in its lobby.':'No matching games.'
+    multi?'No matching public games. To host, choose a game in Browse and select Multiplayer in its lobby.':'No matching games.'
   for(const r of visible){
     const card=$('template').content.firstElementChild.cloneNode(true)
     card.dataset.room=roomKey(r)
@@ -260,6 +266,13 @@ async function start(){
     order=button.dataset.list
     for(const b of document.querySelectorAll('#lists button'))b.setAttribute('aria-pressed',b===button)
     render()
+  }
+  let view='grid'
+  try{if(localStorage.getItem(viewKey)==='list')view='list'}catch{}
+  show(view)
+  for(const button of document.querySelectorAll('#views button'))button.onclick=()=>{
+    show(button.dataset.view)
+    try{localStorage.setItem(viewKey,button.dataset.view)}catch{}
   }
   $('#signIn button').onclick=()=>$('#signIn').close()
   $('#retryLive').onclick=refreshMatches
