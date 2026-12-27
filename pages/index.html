@@ -29,17 +29,17 @@
     <div id="columns" aria-hidden="true"><span>Game</span><span>Map</span><span>Modes</span><span>Actions</span></div>
     <p role="status" id="notice">Loading the directory…</p>
     <section class="liveList" id="games" aria-label="Games"></section>
-    <div id="discovery"><span role="status"></span><button id="scan">Refresh forks</button></div>
+    <div id="discovery"><span role="status"></span><button id="scan">Refresh games</button></div>
   </div>
   <section id="host" hidden>
-    <h2>Publish a custom game or mod</h2>
-    <p>Build your own game or mod with the community SDK.</p>
+    <h2>Publish your own game</h2>
+    <p>Start from Dust2 and turn it into anything: other rules, weapons, speeds, scoring or goals. Gun game, hide and seek, slow motion, or something nobody has played yet. It is one file, and players find it here under your name.</p>
     <ol>
-      <li><a href="https://github.com/__GAME__/fork">Fork the repository ↗</a> publicly. Enable workflows under Actions and choose Settings → Pages → GitHub Actions.</li>
-      <li><blockquote>Read AGENTS.md and docs/sdk.md. Create a custom game based on Quickdraw. Help me choose weapons, scoring and match length. Set PUBLIC=true, write a short listing and test the Pages build. Keep the stock engine and SDK.</blockquote></li>
-      <li>To enable multiplayer, also set <code>MULTIPLAYER=true</code> in <code>community.env</code>. The server browser checks git forks for eligible releases every ten minutes.</li>
-      <li>Commit to main. When Actions finishes, play test on your Pages site. In the official browser click Refresh forks.</li>
+      <li><a href="https://github.com/__GAME__/fork">Fork the game ↗</a> as a public project. Enable workflows under Actions, and choose Settings → Pages → GitHub Actions.</li>
+      <li>Write your game in <code>runtime/public/mod.js</code>, or ask a coding agent:<blockquote>Read AGENTS.md and docs/sdk.md. Help me turn Dust2 into my own game. Ask me what I have in mind, write it in runtime/public/mod.js, and test it with npm run mod:check and in a browser. Then set PUBLIC=true in community.env.</blockquote></li>
+      <li>Commit to main. When Actions finishes, play it on your own site. It appears here within ten minutes, or right away with Refresh games.</li>
     </ol>
+    <p>Games run in a sandbox, in solo and with friends. Players see what a game can do before they start it.</p>
     <a href="https://github.com/__GAME__/blob/main/docs/sdk.md">SDK guide ↗</a>
     <a href="https://github.com/__GAME__/blob/main/AGENTS.md">Agent instructions ↗</a>
   </section>

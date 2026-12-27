@@ -92,6 +92,20 @@ try{
       await p.waitForFunction(()=>!document.querySelector('#scan').disabled)
       assert.equal(await launch.count(),0)
     }
+    // A game made by somebody else, from the list to its question and into the match.
+    const code="export const info={name:'Gun game',version:'1.0.0',uses:['weapons']}\nexport const createMode=()=>({})"
+    const hash=await digest(Buffer.from(code))
+    release={public:true,kind:'mod-v1',name:manifest.name,sha:manifest.sha,digest:hash,info:{name:'Gun game',version:'1.0.0',description:'',uses:['weapons']}}
+    await p.click('#scan')
+    await launch.waitFor()
+    assert.match(await p.textContent('[data-room="demo/sky"]'),/Gun game.*by demo/s)
+    if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/list.png'})
+    const play=await b.newPage()
+    await play.route('https://demo.github.io/sky/mods/'+hash+'.js',route=>route.fulfill({body:code,headers:{'access-control-allow-origin':'*'}}))
+    await play.goto(await launch.evaluate(a=>a.href))
+    await play.click('#playMod')
+    await play.getByText('Mod: Gun game 1.0.0').waitFor({timeout:30000})
+    await play.close()
     release=manifest
     await p.click('#scan')
     await launch.waitFor()
