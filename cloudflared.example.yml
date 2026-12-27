@@ -3,12 +3,12 @@ tunnel: 00000000-0000-0000-0000-000000000000
 credentials-file: /replace/with/local/tunnel-credentials.json
 ingress:
   # Enable only with dedicated rooms started using npm run live -- --public.
-  - hostname: api.counter-strike.community
+  - hostname: api.openfps.gg
     path: ^/v1/(rooms|community(/[a-z]+)?)$
     service: http://127.0.0.1:8093
     originRequest:
       httpHostHeader: 127.0.0.1:8093
-  - hostname: api.counter-strike.community
+  - hostname: api.openfps.gg
     path: ^/v1/play/classic$
     service: http://127.0.0.1:8911
     originRequest:

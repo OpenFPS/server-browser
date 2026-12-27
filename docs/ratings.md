@@ -25,7 +25,7 @@ The match host keeps one SQLite file, `community.db`: the number of the GitHub a
 
 Without these steps the site works as before and shows no votes.
 
-1. [Register a GitHub OAuth app](https://github.com/settings/applications/new). Homepage: `https://counter-strike.community/`. Authorization callback URL: `https://api.counter-strike.community/v1/community/callback`.
+1. [Register a GitHub OAuth app](https://github.com/settings/applications/new). Homepage: `https://openfps.gg/`. Authorization callback URL: `https://api.openfps.gg/v1/community/callback`.
 2. Generate a client secret. Put both values in the ignored `.env.local` on the match host:
 
    ```sh
@@ -47,7 +47,7 @@ Without these steps the site works as before and shows no votes.
 5. Check it from outside. The answer should contain `"signIn":true`.
 
    ```sh
-   curl -sS https://api.counter-strike.community/v1/community
+   curl -sS https://api.openfps.gg/v1/community
    ```
 
 `COMMUNITY_DB` moves the file elsewhere. To back it up while running, use `sqlite3 community.db ".backup 'copy.db'"`. Copying the file alone can miss the latest votes.

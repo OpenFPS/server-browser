@@ -24,6 +24,7 @@ for (const name of ['index.html','style.css','app.js','creator.js',...entries.ma
   const type = {html:'text/html',css:'text/css',js:'text/javascript',png:'image/png',jpg:'image/jpeg',webp:'image/webp'}[name.split('.').pop()]
   if (existsSync('public/'+name)) files.set('/'+name,{type,data:type==='text/html'?names(readFileSync('public/'+name)):readFileSync('public/'+name)})
 }
+for (const name of ['logo.png','icon.png']) files.set('/'+name,{type:'image/png',data:readFileSync('game/runtime/public/'+name)})
 files.get('/style.css').data=Buffer.concat([files.get('/style.css').data,readFileSync('game/runtime/public/classic.css')])
 if (!files.has('/local-classic.png') && existsSync('game/docs/screenshots/classic-team4.jpg')) {
   files.set('/local-classic.png',{type:'image/jpeg',data:readFileSync('game/docs/screenshots/classic-team4.jpg')})

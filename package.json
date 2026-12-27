@@ -1,5 +1,5 @@
 {
-  "name": "counter-strike-community-server-browser",
+  "name": "openfps-server-browser",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -19,7 +19,7 @@
     "test:favorites": "node --env-file-if-exists=.env verify-favorites.mjs",
     "build": "node pages/build.mjs",
     "test:pages": "node pages/check.mjs",
-    "keep": "node game/pages/keep.mjs https://counter-strike.community/",
+    "keep": "node game/pages/keep.mjs https://openfps.gg/",
     "build:directory": "node pages/build.mjs --directory-only",
     "test:touch": "node game/verify-touch.mjs",
     "test:devices": "node game/verify-devices.mjs",

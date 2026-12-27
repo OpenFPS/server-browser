@@ -1,8 +1,8 @@
-# Counter-Strike Community server browser
+# OpenFPS server browser
 
-The site at [counter-strike.community](https://counter-strike.community/): the server browser, live match directory, friends signaling and relay, sign-in and release review.
+The site at [openfps.gg](https://openfps.gg/): the server browser, live match directory, friends signaling and relay, sign-in and release review.
 
-**Want to make a mod?** Fork [the game](https://github.com/counter-strike-community/game) instead. This repository runs the official site and is not meant for forking.
+**Want to make a mod?** Fork [the game](https://github.com/OpenFPS/game) instead. This repository runs the official site and is not meant for forking.
 
 ![Classic Dust2 and community games](docs/screenshots/browser.jpg)
 
@@ -15,7 +15,7 @@ The site at [counter-strike.community](https://counter-strike.community/): the s
 ## Run it locally
 
 ```sh
-git clone --recurse-submodules https://github.com/counter-strike-community/server-browser.git
+git clone --recurse-submodules https://github.com/OpenFPS/server-browser.git
 cd server-browser
 npm ci
 npm run install:game

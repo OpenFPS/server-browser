@@ -14,7 +14,7 @@ async function request(url, options={}) {
   return response.json()
 }
 export async function api(path,token) {
-  const headers={Accept:'application/vnd.github+json','User-Agent':'counter-strike-community'}
+  const headers={Accept:'application/vnd.github+json','User-Agent':'openfps'}
   if (token) headers.Authorization='Bearer '+token
   return request('https://api.github.com/'+path,{headers})
 }

@@ -1,6 +1,6 @@
 # Running the server browser
 
-[Live matches](live-matches.md) · [Cloudflare](cloudflare.md) · [Domain](domain.md) · [Game and SDK docs](https://github.com/counter-strike-community/game/blob/main/docs/development.md)
+[Live matches](live-matches.md) · [Cloudflare](cloudflare.md) · [Domain](domain.md) · [Game and SDK docs](https://github.com/OpenFPS/game/blob/main/docs/development.md)
 
 Clone with `git clone --recurse-submodules`. In an existing clone, run `git submodule update --init`.
 
@@ -70,4 +70,4 @@ Approved releases link to source at the reviewed commit and display GitHub stars
 
 Run `npm run preview` to open [the read-only preview](http://127.0.0.1:8090/). It reads only approved releases from the directory on port 8088 and has no routes to gameplay, LAN room data, OAuth, or votes. It does not require database credentials.
 
-The template cloudflared.example.yml keeps the preview private and reserves its public paths on api.counter-strike.community for the optional [live match pilot](live-matches.md). Validate offline with `cloudflared tunnel --config cloudflared.example.yml ingress validate`. After DNS delegation, use a private cloudflared.yml with the real tunnel ID and a credentials file outside the checkout. DNS and tunnel creation are separate deployment steps. Keep ports 8088, 8896, 8907 and 55432 private. The pilot uses WSS for internet matches. Internet WebRTC signaling and relay support remain future work.
+The template cloudflared.example.yml keeps the preview private and reserves its public paths on api.openfps.gg for the optional [live match pilot](live-matches.md). Validate offline with `cloudflared tunnel --config cloudflared.example.yml ingress validate`. After DNS delegation, use a private cloudflared.yml with the real tunnel ID and a credentials file outside the checkout. DNS and tunnel creation are separate deployment steps. Keep ports 8088, 8896, 8907 and 55432 private. The pilot uses WSS for internet matches. Internet WebRTC signaling and relay support remain future work.

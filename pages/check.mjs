@@ -1,7 +1,7 @@
 import {chromium,firefox,webkit} from 'playwright-core'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-import {digest,storageKey} from '../game/pages/policy.js'
+import {digest} from '../game/pages/policy.js'
 import {game} from '../game/pages/project.js'
 import {serve,checkGames} from '../game/pages/verify.mjs'
 const site=await serve(readFileSync('dist/current','utf8').trim())
@@ -64,12 +64,7 @@ try{
   await p.reload()
   await p.click('#saved')
   assert.equal(await p.locator('article').count(),1)
-  // Stars saved before the repository moved must still show up, and unstarring them must stick.
-  const old=storageKey('pearsonkyle/counter-strike-community-web','directory','favorites')
-  await p.evaluate(old=>{localStorage.clear();localStorage.setItem(old,'["classic"]')},old)
-  await p.reload()
-  await p.click('#saved')
-  assert.deepEqual(await p.locator('article').evaluateAll(list=>list.map(a=>a.dataset.room)),['classic'])
+  // Taking a star away must stick.
   await p.locator('.star').first().click()
   await p.reload()
   await p.click('#saved')

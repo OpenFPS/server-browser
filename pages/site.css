@@ -1,7 +1,6 @@
 body:has(#games){background:linear-gradient(150deg,#364333,#19211c 74%);--line:#53604e;--muted:#c0c9b9}
 .wrap{width:min(1160px,94%)}
 .wrap.bar{height:68px}
-.bar svg{width:32px}
 #matchStatus{margin-left:auto;display:flex;align-items:center;gap:16px;font:13px var(--ui)}
 #matchStatus span{color:#dae1d3}
 #health:before{content:'';display:inline-block;width:8px;height:8px;background:#b8b9ab;margin-right:7px;border-radius:50%}
@@ -80,7 +79,7 @@ footer{margin:16px 0;font-size:13px;gap:10px;flex-wrap:wrap}
 }
 @media(max-width:600px){
  #matchStatus{width:100%;justify-content:space-between;min-height:20px;font-size:12px}
- .bar svg{height:26px}
+ .bar img{width:32px;height:32px}
  #panelList{padding:8px}
  #games article{padding:9px}
  #games .title{gap:7px}
@@ -118,7 +117,7 @@ body:has(#games){--brass:#e2cf6b;--panel:#4c5844;--panel-lo:#3e4637;--list:#2f37
  --line:#282e22;--muted:#c9d1c0;background:#23291f linear-gradient(#39422f,#23291f 420px) no-repeat}
 body:has(#games)>header{background:#2b3226;border-bottom:1px solid #161a13;box-shadow:inset 0 -1px #56614d}
 body:has(#games) .bar b{color:#eef1e6}
-body:has(#games) .bar svg,body:has(#games) .bar b span{color:var(--brass)}
+body:has(#games) .bar b span{color:var(--brass)}
 .wrap .heading{margin:28px 0 16px}
 .wrap .heading h1{font-size:clamp(24px,3vw,30px);letter-spacing:-.4px}
 .wrap:has(#games) nav{border-bottom:0;gap:2px;margin-bottom:0}

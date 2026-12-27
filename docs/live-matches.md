@@ -85,7 +85,7 @@ This opens real clients, exercises a match, fills the Classic room, tests browse
 
 ## Verify physics on a fresh fork
 
-Use a complete clone with its submodule, including `game/runtime/private/oph`. Classic physics is [OPhysics](https://github.com/counter-strike-community/game/blob/main/docs/ophysics.md), the project’s own open solver. There is no third-party physics binary to install. Classic uses the solver on the dedicated server or in the solo or friends host worker. A guest receives the host’s simulation.
+Use a complete clone with its submodule, including `game/runtime/private/oph`. Classic physics is [OPhysics](https://github.com/OpenFPS/game/blob/main/docs/ophysics.md), the project’s own open solver. There is no third-party physics binary to install. Classic uses the solver on the dedicated server or in the solo or friends host worker. A guest receives the host’s simulation.
 
 After installing both sets of dependencies and Chromium, run these checks from the root. The build creates a fresh static artifact, so run it before starting the preview.
 
@@ -102,7 +102,7 @@ If Classic displays **Reduced physics**, the host switched to sweep collisions. 
 
 ## Services and boundaries
 
-| Loopback port | Permitted public route on api.counter-strike.community | Purpose |
+| Loopback port | Permitted public route on api.openfps.gg | Purpose |
 | --- | --- | --- |
 | 8091 | None | Local preview of the generated Pages artifact |
 | 8093 | GET /v1/rooms and WebSocket upgrade | Occupancy, friends signaling and relay |
@@ -117,7 +117,7 @@ The room list returns only a version and an array of id, players, capacity and a
 
 1. Deploy the same release of the repository on the match host and Pages. Install runtime dependencies with `npm run install:game`. Start `npm run live:public` under a service manager with an unprivileged account. This selects the official Pages origin and binds only to loopback. It does not change DNS or establish a tunnel.
 2. Copy cloudflared.example.yml to the ignored cloudflared.yml. Fill in the tunnel ID and credentials path. Keep the root domain outside this configuration. Route the API subdomain to the tunnel and keep the final catch-all denial. Keep the LAN directory, LAN games, database and local preview private.
-3. Check the private configuration with `cloudflared tunnel --config cloudflared.yml ingress validate`. Verify the paths with `cloudflared tunnel --config cloudflared.yml ingress rule https://api.counter-strike.community/v1/rooms` and the play path above. Ensure /auth/me matches the final denial. Keep the HTTP host overrides shown in the template.
+3. Check the private configuration with `cloudflared tunnel --config cloudflared.yml ingress validate`. Verify the paths with `cloudflared tunnel --config cloudflared.yml ingress rule https://api.openfps.gg/v1/rooms` and the play path above. Ensure /auth/me matches the final denial. Keep the HTTP host overrides shown in the template.
 4. Set edge request and connection limits before opening access. Origin checks restrict browser integrations. They do not authenticate players. The limits per visitor rely on the `CF-Connecting-IP` header, so reach the ports only through the tunnel and keep Cloudflare's "Remove visitor IP headers" transform off. The host accepts the official custom domain by default. Guest rooms support private invitations.
 5. Start the tunnel. Check the HTTPS endpoint, then set the official repository Actions variable `LIVE_MATCHES=true` and run the Pages workflow. The switch is off by default. Forks do not inherit the official live service. Use two devices on different networks to test secure WebSocket joins, seat updates, a scored shot, closing a tab and reconnecting. Local loopback verification cannot validate TLS, proxy timeouts or latency.
 6. To roll back, remove the variable and redeploy Pages. Disable the live tunnel routes to cut off access immediately. Stopping the room service disconnects players. Solo games continue to work independently.

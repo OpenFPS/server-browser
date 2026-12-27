@@ -1,14 +1,14 @@
 # Publish the live browser API with Namecheap and Cloudflare
 
-Keep the [game browser on GitHub Pages](https://counter-strike.community/). Use one Cloudflare Tunnel for the public matches and their room directory on the host. Players can still play solo when the Mac is offline.
+Keep the [game browser on GitHub Pages](https://openfps.gg/). Use one Cloudflare Tunnel for the public matches and their room directory on the host. Players can still play solo when the Mac is offline.
 
 | Address | Purpose |
 | --- | --- |
-| `counter-strike.community/` | Game downloads, solo play and the server browser |
-| `api.counter-strike.community/v1/rooms` | HTTPS room directory |
-| `api.counter-strike.community/v1/community` | [Votes, stars and GitHub sign-in](ratings.md) |
-| `api.counter-strike.community/v1/play/classic` | Classic secure WebSocket |
-| `counter-strike.community` | Official game browser |
+| `openfps.gg/` | Game downloads, solo play and the server browser |
+| `api.openfps.gg/v1/rooms` | HTTPS room directory |
+| `api.openfps.gg/v1/community` | [Votes, stars and GitHub sign-in](ratings.md) |
+| `api.openfps.gg/v1/play/classic` | Classic secure WebSocket |
+| `openfps.gg` | Official game browser |
 
 The tunnel name `example-game-tunnel` is a placeholder. For an existing deployment use its actual name and private config path throughout. Use a **locally managed tunnel** for these instructions. The repo supplies its routing rules. This procedure needs access to the Cloudflare zone and the GitHub repository settings. Keep the Cloudflare certificate, tunnel JSON and tokens on the Mac. No Cloudflare credentials go into GitHub Actions or the game.
 
@@ -17,7 +17,7 @@ The tunnel name `example-game-tunnel` is a placeholder. For an existing deployme
 Compare the current result with the pair on the Cloudflare zone Overview.
 
 ```sh
-dig +short NS counter-strike.community
+dig +short NS openfps.gg
 ```
 
 If they match and Cloudflare shows **Active**, skip directly to step 1. Leave registration and renewal at Namecheap. Manage DNS in Cloudflare. You do not need a registrar transfer, a home IP address or port forwarding.
@@ -35,7 +35,7 @@ Pages periodically reads the room list and opens a secure WebSocket when someone
 
 ## 1. Check the domain and install the connector
 
-In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **counter-strike.community**. Check that the zone is **Active**, Universal SSL covers the API hostname, and **Network → WebSockets** is on. Under **DNS → Records**, look for a record named `api`. If one exists, check its purpose before changing it. Leave the existing root, mail and verification records alone.
+In the [Cloudflare dashboard](https://dash.cloudflare.com/), open **openfps.gg**. Check that the zone is **Active**, Universal SSL covers the API hostname, and **Network → WebSockets** is on. Under **DNS → Records**, look for a record named `api`. If one exists, check its purpose before changing it. Leave the existing root, mail and verification records alone.
 
 Open Terminal in the repository. The commands below use Homebrew's binary explicitly so an older copy earlier on the shell path cannot take precedence.
 
@@ -59,7 +59,7 @@ Keep this terminal open for the tunnel. If you start a new shell, repeat the cd 
 "$CF" tunnel list
 ```
 
-In the browser, sign in and authorize **counter-strike.community**. If the list already contains a locally managed tunnel for this project and you have its credentials JSON, reuse it. Otherwise run the following once.
+In the browser, sign in and authorize **openfps.gg**. If the list already contains a locally managed tunnel for this project and you have its credentials JSON, reuse it. Otherwise run the following once.
 
 ```sh
 "$CF" tunnel create example-game-tunnel
@@ -84,7 +84,7 @@ credentials = config.parent / (tunnel + '.json')
 if not credentials.is_file():
     raise SystemExit('Missing tunnel credentials at ' + str(credentials))
 template = Path('cloudflared.example.yml').read_text()
-rules = template[template.index('  - hostname: api.counter-strike.community'):]
+rules = template[template.index('  - hostname: api.openfps.gg'):]
 os.umask(0o077)
 with config.open('x') as out:
     out.write(f'tunnel: {tunnel}\ncredentials-file: {credentials}\ningress:\n{rules}')
@@ -97,7 +97,7 @@ Validate the routing before adding DNS.
 ```sh
 "$CF" tunnel --config "$CONFIG" ingress validate
 for route in /v1/rooms /v1/community /v1/play/classic /auth/me; do
-  "$CF" tunnel --config "$CONFIG" ingress rule "https://api.counter-strike.community$route"
+  "$CF" tunnel --config "$CONFIG" ingress rule "https://api.openfps.gg$route"
 done
 ```
 
@@ -124,17 +124,17 @@ npm run live:public
 Back in the **first terminal**, verify that the service accepts requests from the official browser.
 
 ```sh
-curl -i -H 'Origin: https://counter-strike.community' http://127.0.0.1:8093/v1/rooms
+curl -i -H 'Origin: https://openfps.gg' http://127.0.0.1:8093/v1/rooms
 ```
 
-Expect HTTP 200, an allow-origin header for `https://counter-strike.community` and the room ID `classic`. Wait a few seconds for the first occupancy reports. This service does not need PostgreSQL. A GitHub OAuth app is only needed [for votes](ratings.md). Guest rooms are public. Before inviting players, set appropriate Cloudflare request and connection limits for the API hostname. Browser origin checks do not authenticate players.
+Expect HTTP 200, an allow-origin header for `https://openfps.gg` and the room ID `classic`. Wait a few seconds for the first occupancy reports. This service does not need PostgreSQL. A GitHub OAuth app is only needed [for votes](ratings.md). Guest rooms are public. Before inviting players, set appropriate Cloudflare request and connection limits for the API hostname. Browser origin checks do not authenticate players.
 
 ## 5. Connect the API hostname
 
 In the **first terminal**, create the DNS route once and start the connector.
 
 ```sh
-"$CF" tunnel route dns "$TUNNEL_ID" api.counter-strike.community
+"$CF" tunnel route dns "$TUNNEL_ID" api.openfps.gg
 "$CF" tunnel --config "$CONFIG" run "$TUNNEL_ID"
 ```
 
@@ -143,9 +143,9 @@ The DNS command creates a record pointing to the tunnel. If a record conflicts, 
 In a **third terminal**, test through Cloudflare.
 
 ```sh
-dig +short api.counter-strike.community
-curl -i -H 'Origin: https://counter-strike.community' https://api.counter-strike.community/v1/rooms
-curl -i https://api.counter-strike.community/auth/me
+dig +short api.openfps.gg
+curl -i -H 'Origin: https://openfps.gg' https://api.openfps.gg/v1/rooms
+curl -i https://api.openfps.gg/auth/me
 ```
 
 The rooms URL should return HTTP 200 with JSON. The auth URL should return HTTP 404. The API hostname's root path also returns 404 by design. Leave both long-running terminals open.
@@ -163,15 +163,15 @@ The test browser serves the local artifact at the expected Pages origin for this
 
 ## 6. Enable Live matches on GitHub Pages
 
-1. Open [Actions variables](https://github.com/counter-strike-community/server-browser/settings/variables/actions). Create a repository **variable** named `LIVE_MATCHES` with the lowercase value `true`.
-2. Open [Check and publish Pages](https://github.com/counter-strike-community/server-browser/actions/workflows/pages.yml). Choose **Run workflow → main → Run workflow**.
-3. After deployment, open [the browser](https://counter-strike.community/) and choose **Play** on Classic. Create a public match in its lobby using **Multiplayer → Public**. Join from the Multiplayer tab on another device over cellular. Check that the directory updates and both seats reopen when you leave.
+1. Open [Actions variables](https://github.com/OpenFPS/server-browser/settings/variables/actions). Create a repository **variable** named `LIVE_MATCHES` with the lowercase value `true`.
+2. Open [Check and publish Pages](https://github.com/OpenFPS/server-browser/actions/workflows/pages.yml). Choose **Run workflow → main → Run workflow**.
+3. After deployment, open [the browser](https://openfps.gg/) and choose **Play** on Classic. Create a public match in its lobby using **Multiplayer → Public**. Join from the Multiplayer tab on another device over cellular. Check that the directory updates and both seats reopen when you leave.
 
 The setting is read at build time. Changing it requires a new deployment. See [GitHub Actions variables](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables).
 
 ## 7. Website DNS
 
-The [official site](https://counter-strike.community/) uses a GitHub Pages custom domain. The root and www web records point directly to Pages. Keep the API subdomain proxied through its tunnel. See [website DNS and rollback](domain.md) before changing any records.
+The [official site](https://openfps.gg/) uses a GitHub Pages custom domain. The root and www web records point directly to Pages. Keep the API subdomain proxied through its tunnel. See [website DNS and rollback](domain.md) before changing any records.
 
 ## Optional TURN relay
 

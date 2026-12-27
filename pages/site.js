@@ -1,7 +1,7 @@
 import {scan,readCatalog} from './forks.js'
 import {live} from './deployment.js'
 import {endpoints,parseRooms,sessionMode} from '../game/pages/live.js'
-import {project,fetchBytes,storageKey} from '../game/pages/policy.js'
+import {project,fetchBytes} from '../game/pages/policy.js'
 const $=selector=>document.querySelector(selector)
 import {game} from '../game/pages/project.js'
 import {readCommunity,ranked,poor,rating} from './rank.js'
@@ -14,11 +14,9 @@ const json=async (path,max=131072,timeout)=>JSON.parse(decode(await fetchBytes(p
 let directory,tab='all'
 let favorites=new Set()
 const rooms=[]
-// Stars used to be saved under the repository's name. Read those until a new save replaces them.
 const favoritesKey='cc:v1:favorites'
-const oldFavoritesKey=storageKey('pearsonkyle/counter-strike-community-web','directory','favorites')
 function readFavorites(){
-  try{return localStorage.getItem(favoritesKey)??localStorage.getItem(oldFavoritesKey)}catch{return null}
+  try{return localStorage.getItem(favoritesKey)}catch{return null}
 }
 function saveFavorites(){
   try{localStorage.setItem(favoritesKey,JSON.stringify([...favorites]));return true}catch{return false}

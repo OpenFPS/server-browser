@@ -5,7 +5,7 @@ import {once} from 'node:events'
 import {createHash} from 'node:crypto'
 import {accountAge,community,credentials,store} from '../community.mjs'
 import {poor,ranked,rating,readCommunity,sure} from '../pages/rank.js'
-const site='https://counter-strike.community',self='https://api.counter-strike.community',day=86400000
+const site='https://openfps.gg',self='https://api.openfps.gg',day=86400000
 const sha=t=>createHash('sha256').update(t).digest('base64url')
 async function setup(t,{app={id:'client',secret:'hush'}}={}){
   const clock={now:Date.UTC(2027,0,1)},ratings=store(':memory:',()=>clock.now)

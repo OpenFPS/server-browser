@@ -1,4 +1,4 @@
-// Builds counter-strike.community: the pinned game from game/, plus the server browser on top.
+// Builds openfps.gg: the pinned game from game/, plus the server browser on top.
 import {execFileSync} from 'node:child_process'
 import {existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
 import {buildGame,buildShared,read as fromGame} from '../game/pages/game.mjs'
@@ -19,7 +19,7 @@ function read(path){
 const flat=path=>read(path).toString().replaceAll("'../game/pages/","'./").replaceAll("'../game/runtime/public/","'./")
 const solo=!process.argv.includes('--directory-only')
 const live=solo&&process.argv.includes('--local-live')?'local':
-  solo&&process.env.LIVE_MATCHES==='true'&&name.toLowerCase()===names.browser?'public':'off'
+  solo&&process.env.LIVE_MATCHES==='true'&&name.toLowerCase()===names.browser.toLowerCase()?'public':'off'
 // Always create a new artifact. Never publish a checkout or an old build directory.
 mkdirSync('dist',{recursive:true})
 const out=mkdtempSync('dist/site-')

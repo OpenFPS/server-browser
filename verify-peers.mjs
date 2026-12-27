@@ -3,7 +3,7 @@ import {chromium} from 'playwright-core'
 import {readFileSync} from 'node:fs'
 const tunnel=process.argv.includes('--tunnel')
 const forceTurn=process.argv.includes('--turn')
-const site=tunnel||process.argv.includes('--deployed')?'https://counter-strike.community/':'http://127.0.0.1:8091/'
+const site=tunnel||process.argv.includes('--deployed')?'https://openfps.gg/':'http://127.0.0.1:8091/'
 const root=tunnel?readFileSync('dist/current','utf8').trim():null
 const b=await chromium.launch({args:['--use-angle=metal','--enable-gpu','--disable-background-timer-throttling']})
 const errors=[]

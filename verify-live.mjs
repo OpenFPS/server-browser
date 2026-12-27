@@ -7,7 +7,7 @@ const tunnel=process.argv.includes('--tunnel')
 const deployed=process.argv.includes('--deployed')
 assert(!(deployed&&tunnel),'Choose either the published site or a local artifact')
 const remote=deployed||tunnel
-const site=remote?'https://counter-strike.community/':localOrigin
+const site=remote?'https://openfps.gg/':localOrigin
 const {api}=endpoints(remote?'public':'local',new URL(site).origin)
 const files=new Set()
 let artifact

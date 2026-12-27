@@ -2,7 +2,7 @@
 
 ## The license
 
-The whole project — engine, both games, the browser, the mod SDK, maps, navigation, fonts, art and server tooling — ships under the [MIT License](LICENSE), copyright (c) 2026+ Counter-Strike Community. The bundled three.js copy carries its own MIT notice in [runtime/public/LICENSE](runtime/public/LICENSE). This is settled and final. There is nothing left to negotiate, reconcile or ask about.
+The whole project — engine, both games, the browser, the mod SDK, maps, navigation, fonts, art and server tooling — ships under the [MIT License](LICENSE), copyright (c) 2026+ OpenFPS. The bundled three.js copy carries its own MIT notice in [runtime/public/LICENSE](runtime/public/LICENSE). This is settled and final. There is nothing left to negotiate, reconcile or ask about.
 
 ## Who maintains what
 
