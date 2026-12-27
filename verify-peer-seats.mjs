@@ -34,6 +34,7 @@ try{
     window.RTCPeerConnection=class extends Native{constructor(){super({iceServers:[]})}}
     const {progress}=await import(release+'/engine/progress.js')
     const {friends}=await import(release+'/engine/public/peers.js')
+    const {packLook,readLook,defaults}=await import(release+'/engine/public/look.js')
     const url='ws://'+location.host+'/v1/rooms'
     window.clients=[]
     function connect(n,key){
@@ -49,11 +50,13 @@ try{
           c.net.join(store.join({team:n%2,name:'Client '+n,size:5,model:n%4}))
           if(!n)for(let j=1;j<10;j++)connect(j,new URL(s.invite).hash.slice(1))
         }
-        if(s.team!=null)c.id=s.id
+        if(s.team!=null){c.id=s.id;c.net.command({look:packLook({...defaults,shape:'ring',length:n+1})})}
         if(s.players){
           if(s.physics!=='ophysics')c.error='Missing OPhysics'
           const me=s.players[c.id]
           if(me.glove!==1||me.model!==n%4||me.finish!==1)c.error='Loadout lost on seat '+n
+          // The crosshairs of the people on this side, as told to them.
+          c.looks=s.players.filter(a=>s.human[a.id]&&a.team===me.team).map(a=>readLook(a.look)).filter(l=>l?.shape==='ring').map(l=>l.length).sort((a,b)=>a-b).join()
           c.frame=s.frame
           c.ack=s.acks[c.id]
           c.count=s.human.filter(Boolean).length
@@ -72,6 +75,8 @@ try{
   sockets[1].destroy()
   await page.waitForFunction(()=>clients.every((c,i)=>c.count===10&&c.ack>before[i]+40))
   assert.equal(sockets.length,11)
+  await page.waitForFunction(()=>clients.every((c,n)=>c.looks===(n%2?'2,4,6,8,10':'1,3,5,7,9')))
+  console.log('Everybody sees the crosshairs of their teammates')
   console.log('Guest signaling drop recovered without a seat change')
   await page.evaluate(()=>{
     window.before=clients.map(c=>c.seq)
@@ -80,6 +85,7 @@ try{
   await page.waitForFunction(()=>clients.slice(1).every((c,i)=>c.count===9&&c.ack>before[i+1]+10))
   assert.equal(await page.evaluate(()=>clients.filter(c=>c.net.info().includes('after handoff')).length),1)
   assert(await page.evaluate(()=>clients.slice(1).every(c=>!c.error)))
+  await page.waitForFunction(()=>clients.slice(1).every((c,i)=>c.looks===(i%2?'3,5,7,9':'2,4,6,8,10')))
   console.log('Handoff preserved nine guest seats, cosmetics and continued input acknowledgments')
   console.log('Browser host and nine guests · six direct and three relayed · all seats acknowledged')
 }finally{
