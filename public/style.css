@@ -8,7 +8,7 @@ header{border-bottom:1px solid var(--line);background:#101315}
 svg,small,.bar span,button[aria-pressed=true]{color:var(--lime)}
 b{letter-spacing:-.6px;font-size:20px}
 .bar span{font-weight:400}
-small,.cover code,.cover strong,#total{font:600 12px monospace;text-transform:uppercase;letter-spacing:1px}
+small,.cover code,.cover strong,#total{font:600 14px monospace;text-transform:uppercase;letter-spacing:1px}
 .bar small{margin-left:auto;color:var(--muted)}
 .heading{margin:64px 0 24px;align-items:baseline;justify-content:space-between}
 h1,h2{margin:0;letter-spacing:-.055em}
@@ -57,8 +57,8 @@ input{width:100%;order:1}
 .bar small{display:none}
 .bar{height:66px;gap:6px}
 b{font-size:17px}
-.stats{gap:0;font-size:13px}
-footer{font-size:12px}
+.stats{gap:0;font-size:14px}
+footer{font-size:14px}
 }
 #publish{margin-left:auto;border:1px solid var(--line);border-radius:6px;padding:0 14px}
 #publish:hover,dialog a,aside a{color:var(--lime)}
@@ -66,9 +66,9 @@ dialog{background:#1e2428;border:1px solid #41494c;border-radius:14px;width:min(
 dialog::backdrop{background:#05090bc9}
 dialog form{float:right;font-size:24px}
 #creatorBody>div,#releases>div{padding:18px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
-dialog code{position:static;display:block;font-size:12px}
+dialog code{position:static;display:block;font-size:14px}
 dialog p:last-child{margin-bottom:0}
-@media(max-width:540px){.bar b span{display:none}#publish{font-size:13px;padding:0 8px}.bar b{font-size:15px}}
+@media(max-width:540px){.bar b span{display:none}#publish{font-size:14px;padding:0 8px}.bar b{font-size:15px}}
 .hosting{display:flex;align-items:center;justify-content:space-between;gap:30px;margin-top:28px;padding:28px 32px;border:1px solid #404c43;border-radius:14px;background:linear-gradient(110deg,#1f2926,#171e20)}
 .hosting h2{font-size:30px;letter-spacing:-1px}
 .hosting p{margin:10px 0 0;max-width:660px}
@@ -83,8 +83,8 @@ dialog p:last-child{margin-bottom:0}
 #filters{margin:-10px 0 20px}
 #filters select,.resources a,#creatorBody button,pre button{border:1px solid #485354;background:#20282a;color:#eef2ee;border-radius:6px;padding:10px 12px;font:600 14px Arial;min-height:40px}
 #filters select{cursor:pointer;color-scheme:dark}
-#clear{font-size:13px}
-#account{font-size:13px;color:var(--muted);margin-left:auto}
+#clear{font-size:14px}
+#account{font-size:14px;color:var(--muted);margin-left:auto}
 #hub{width:min(94%,680px);max-height:91dvh;overscroll-behavior:contain}
 #hub form button{width:44px}
 #hub h2{font-size:36px}
@@ -98,13 +98,13 @@ dialog p:last-child{margin-bottom:0}
 .steps{border-top:1px solid var(--line);margin-top:14px}
 #hub pre{margin:12px 0;background:#101618;border:1px solid #384449;border-radius:8px;padding:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 #hub pre code{font:14px/1.65 monospace;display:block;white-space:pre-wrap;color:#e0f6cb}
-pre button{float:right;padding:5px 10px;min-height:32px;font-size:12px;margin:0 0 8px 10px}
+pre button{float:right;padding:5px 10px;min-height:32px;font-size:14px;margin:0 0 8px 10px}
 @media(max-width:650px){
 #filters{margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-#filters select{width:100%;min-width:0;padding:8px;font-size:13px}
+#filters select{width:100%;min-width:0;padding:8px;font-size:14px}
 #account{grid-column:1/-1;margin:5px 0 0}
 #hub{padding:16px}
-#hub pre code{font-size:12px}
+#hub pre code{font-size:14px}
 #hub pre{padding:10px}
 }
 
@@ -122,44 +122,44 @@ pre button{float:right;padding:5px 10px;min-height:32px;font-size:12px;margin:0 
 .directory input,.directory #filters select,.directory #publish{background:#222b24;border:1px solid #596351;border-radius:3px;min-height:36px;font-size:14px}
 .directory input{margin-bottom:6px}
 .directory #filters{margin:0;background:#495344;padding:12px 16px;border-bottom:1px solid #68725e}
-.directory #filters select{padding:6px 10px;font-size:13px}
+.directory #filters select{padding:6px 10px;font-size:14px}
 .directory #clear{min-height:36px}
 .browser{position:relative;padding-right:36%;background:#202621;border:1px solid #525c4f;min-height:460px;box-shadow:0 12px 24px #0002}
 .columns,.selectRoom{display:grid;grid-template-columns:minmax(0,1fr) 18% 15% 16%;align-items:center;text-align:left;padding:0 6px 0 44px}
-.columns,.listFoot{font-size:12px;color:#cbd0c4;background:#374035;height:34px}
+.columns,.listFoot{font-size:14px;color:#cbd0c4;background:#374035;height:34px}
 .columns span+span{border-left:1px solid #51594e;padding-left:10px}
 .listFoot{position:absolute;inset:auto 36% 0 0;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
 .browser section{padding-bottom:36px}
 .browser article{display:flex;flex-direction:row-reverse;border:0;border-bottom:1px solid #404a3e;margin:0;border-radius:0;background:#2b332c}
 .browser article:has(.selectRoom:hover){background:#39433a}
 .browser article:has(.selectRoom[aria-pressed=true]){background:#505c48;box-shadow:inset 3px 0 var(--lime)}
-.selectRoom{flex:1;min-width:0;font-size:13px;height:76px;padding-left:0;color:#e4e7e1;font-weight:400}
+.selectRoom{flex:1;min-width:0;font-size:14px;height:76px;padding-left:0;color:#e4e7e1;font-weight:400}
 .selectRoom:focus-visible{outline:2px solid var(--lime);outline-offset:-3px}
-.selectRoom code,.capacity,.selectRoom strong{font:13px Tahoma,Arial,sans-serif;padding-left:10px;color:#dce0d8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selectRoom code,.capacity,.selectRoom strong{font:14px Tahoma,Arial,sans-serif;padding-left:10px;color:#dce0d8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .selectRoom strong.live:before{color:#acd48c}
 .identity{display:flex;gap:12px;align-items:center;min-width:0}
 .identity img{position:static;transform:none;width:82px;height:50px;border-radius:2px}
 .identity span{min-width:0}
 .identity b,.identity small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .identity b{font-size:16px;letter-spacing:0}
-.identity small{font:12px Tahoma,Arial,sans-serif;color:#c5ccbe;text-transform:none;letter-spacing:0;margin-top:5px}
+.identity small{font:14px Tahoma,Arial,sans-serif;color:#c5ccbe;text-transform:none;letter-spacing:0;margin-top:5px}
 .browser .star{font-size:19px;color:#86917f}
 .browser .star[aria-pressed=true],.browser .star:hover{color:var(--lime)}
 .detail{display:none;background:#333d34;border-left:1px solid #56614e;position:absolute;right:0;top:0;width:36%;min-height:100%}
 .selectRoom[aria-pressed=true]~.detail{display:block}
 .detail .cover{aspect-ratio:2.15}
 .detail img{transform:none}
-.detail .cover code{left:18px;bottom:14px;font-size:13px}
+.detail .cover code{left:18px;bottom:14px;font-size:14px}
 .detail .info{padding:16px 20px}
 .detail h2{font-size:26px;margin:5px 0}
 .detail p{font-size:14px;margin:6px 0 12px;line-height:1.4;min-height:40px}
-.detail .stats{padding:0;font-size:13px}
+.detail .stats{padding:0;font-size:14px}
 .detail .play,.directory .hosting .play{border-radius:3px;padding:13px}
 .directory .play[href]:hover{background:#ffda96}
 .directory .hosting{border-radius:4px;background:#283129;margin-top:20px;padding:20px 24px}
 .directory .hosting h2{font-size:22px;margin:0}
 .directory .hosting p{font-size:14px}
-@media(min-width:901px) and (max-width:1100px){.identity img{width:58px;height:44px}.selectRoom strong,.selectRoom code,.capacity{font-size:11px}.browser{min-height:482px}}
+@media(min-width:901px) and (max-width:1100px){.identity img{width:58px;height:44px}.selectRoom strong,.selectRoom code,.capacity{font-size:13px}.browser{min-height:482px}}
 @media(max-width:900px){
 .directory nav{flex-wrap:wrap;padding:0}
 .directory #refresh{margin-left:auto}
@@ -177,14 +177,14 @@ pre button{float:right;padding:5px 10px;min-height:32px;font-size:12px;margin:0 
 @media(max-width:650px){
 .columns,.selectRoom code,.selectRoom strong{display:none}
 .selectRoom{grid-template-columns:minmax(0,1fr) 53px;height:68px}
-.directory nav button:not(#refresh){padding:0 7px;font-size:12px}
+.directory nav button:not(#refresh){padding:0 7px;font-size:14px}
 .identity img{width:52px;height:40px}
 .identity{gap:7px}
 .identity b{font-size:14px}
-.capacity{padding:0;text-align:center;font-size:12px}
+.capacity{padding:0;text-align:center;font-size:14px}
 .directory h1{font-size:25px}
 .directory .heading{margin:20px 0 14px}
 .detail .info{padding:12px 16px}
-.directory #publish{font-size:12px}
+.directory #publish{font-size:14px}
 }
 .bar img{position:static;transform:none;flex:none;width:40px;height:40px;object-fit:contain}

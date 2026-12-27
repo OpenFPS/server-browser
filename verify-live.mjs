@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {chromium} from 'playwright-core'
-import {localOrigin,endpoints,modes,parseRooms} from './game/pages/live.js'
+import {liveGames,localOrigin,endpoints,modes,parseRooms} from './game/pages/live.js'
 import {browser} from './game/pages/project.js'
 import {readFileSync,readdirSync} from 'node:fs'
 const tunnel=process.argv.includes('--tunnel')
@@ -26,7 +26,7 @@ assert(modes.every(id=>initial.has(id)),'Start npm run live first')
 for(const room of initial.values())assert.equal(room.players,0,'Use empty test rooms')
 assert.equal((await fetch(api,{headers:{Origin:'https://example.org'}})).status,403)
 assert.equal((await fetch(api,{method:'POST'})).status,404)
-if(!deployed)for(const port of [8911]){
+if(!deployed)for(const port of [8911,8912]){
   for(const path of ['/','/community/status','/community/private'])
     assert.equal((await fetch('http://127.0.0.1:'+port+path)).status,404)
 }
@@ -55,7 +55,7 @@ async function setup(p,mode){
   await p.click('[data-room="'+mode+'"] .start')
   await p.click('#multiplayer')
   await p.waitForSelector('#roomName')
-  assert.equal(new URL(p.url()).pathname,'/dust2/')
+  assert.equal(new URL(p.url()).pathname,'/'+liveGames[mode].map+'/')
   await p.setViewportSize({width:320,height:548})
   for(const option of ['private','friends','public']){
     await p.click('[data-kind='+option+']')

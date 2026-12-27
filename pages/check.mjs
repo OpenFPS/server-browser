@@ -35,7 +35,7 @@ try{
   const views=()=>p.evaluate(()=>[document.querySelector('#games').classList.contains('grid'),getComputedStyle(document.querySelector('#columns')).display!=='none'])
   await p.setViewportSize({width:1280,height:820})
   assert.deepEqual(await views(),[true,false])
-  assert.equal(await p.textContent('#total'),'1 game')
+  assert.equal(await p.textContent('#total'),'2 games')
   await p.click('#saved')
   assert.equal(await p.textContent('#total'),'0 favorites')
   await p.click('#all')
@@ -73,7 +73,7 @@ try{
   assert.equal(await p.getAttribute('#live','aria-pressed'),'true')
   await p.click('#all')
   if(directory.solo){
-    assert.equal(await p.locator('a[href="./dust2/"]').count(),1)
+    for(const map of ['dust2','office'])assert.equal(await p.locator('a[href="./'+map+'/"]').count(),1)
     await checkGames({b,browser,p,base:site.base,release:site.release,directory,errors})
     await p.click('#all')
   }

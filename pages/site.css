@@ -1,12 +1,12 @@
 body:has(#games){background:linear-gradient(150deg,#364333,#19211c 74%);--line:#53604e;--muted:#c0c9b9}
 .wrap{width:min(1160px,94%)}
 .wrap.bar{height:68px}
-#matchStatus{margin-left:auto;display:flex;align-items:center;gap:16px;font:13px var(--ui)}
+#matchStatus{margin-left:auto;display:flex;align-items:center;gap:16px;font:14px var(--ui)}
 #matchStatus span{color:#dae1d3}
 #health:before{content:'';display:inline-block;width:8px;height:8px;background:#b8b9ab;margin-right:7px;border-radius:50%}
 #health[data-state=on]:before{background:#ace27e;box-shadow:0 0 6px #9ddd6755}
 #health[data-state=off]:before{background:#ff9269}
-#matchStatus #latency{font:12px monospace;color:#bec8b5}
+#matchStatus #latency{font:14px monospace;color:#bec8b5}
 .wrap:has(#games) nav{margin:0;padding:0;gap:3px;border-bottom:2px solid #768269}
 .wrap:has(#games) nav button{padding:0 24px}
 #panelList,#host{background:#404d3d;border:1px solid #707b65;border-top:0;padding:14px;box-shadow:0 16px 42px #0003,var(--edge)}
@@ -16,7 +16,7 @@ body:has(#games){background:linear-gradient(150deg,#364333,#19211c 74%);--line:#
 #openOnly{accent-color:var(--brass);width:17px;min-height:18px;margin:0}
 #openLabel{font-size:14px;white-space:nowrap;cursor:pointer}
 #columns,#games article{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(90px,.55fr) minmax(134px,.7fr) 282px;gap:14px;align-items:center;padding:10px 14px}
-#columns{background:#505d49;box-shadow:var(--edge);font:bold 12px var(--ui);color:#dae2d3}
+#columns{background:#505d49;box-shadow:var(--edge);font:bold 14px var(--ui);color:#dae2d3}
 #columns span:first-child{padding-left:45px}
 #columns span:last-child{text-align:right;padding-right:10px}
 #games{background:#1e271f;min-height:202px;border:1px solid #1a221b}
@@ -26,7 +26,7 @@ body:has(#games){background:linear-gradient(150deg,#364333,#19211c 74%);--line:#
 #games .title{gap:12px;min-width:0}
 #games img{position:static;transform:none;flex:none;width:92px;height:57px;border:1px solid #66755e;border-radius:2px}
 #games article .title h2{font:700 18px var(--ui);margin:0;letter-spacing:-.4px}
-#games small{display:block;font:13px var(--ui);letter-spacing:0;text-transform:none;color:var(--muted);margin-top:4px}
+#games small{display:block;font:14px var(--ui);letter-spacing:0;text-transform:none;color:var(--muted);margin-top:4px}
 #games :is(.title,code,strong),#host,dialog{overflow-wrap:anywhere}
 #games code{font:14px monospace;color:#e3ddbf}
 #games strong{font:14px/1.5 var(--ui);color:#e2e9dc}
@@ -39,8 +39,8 @@ body:has(#games){background:linear-gradient(150deg,#364333,#19211c 74%);--line:#
 .actions .start:not([href]){color:#c3ceba;background:#30382d}
 .actions button:hover,#retryLive:hover,dialog button:hover{background:#607055}
 .actions .start[href]:hover{background:#ffda98}
-#discovery{justify-content:space-between;color:var(--muted);font-size:13px;margin-top:6px}
-#scan{color:var(--brass);white-space:nowrap;font-size:13px}
+#discovery{justify-content:space-between;color:var(--muted);font-size:14px;margin-top:6px}
+#scan{color:var(--brass);white-space:nowrap;font-size:14px}
 #notice{margin:0;padding:24px;background:#202a21}
 #notice:not([hidden])+#games{min-height:0}
 #host{padding:24px;line-height:1.65}
@@ -52,7 +52,7 @@ blockquote{background:#222c23;border-left:3px solid var(--brass);padding:14px;ma
 dialog{width:min(460px,92%);padding:24px}
 dialog::backdrop{background:#0b120dcc}
 .credit{color:#d8dfce;margin-bottom:22px;font-size:14px}
-footer{margin:16px 0;font-size:13px;gap:10px;flex-wrap:wrap}
+footer{margin:16px 0;font-size:14px;gap:10px;flex-wrap:wrap}
 :focus-visible{outline:3px solid #ffe5a3;outline-offset:1px}
 @media(max-width:1020px){
  #games img{width:62px;height:48px}
@@ -76,14 +76,14 @@ footer{margin:16px 0;font-size:13px;gap:10px;flex-wrap:wrap}
  #matchStatus{gap:10px}
 }
 @media(max-width:600px){
- #matchStatus{width:100%;justify-content:space-between;min-height:20px;font-size:12px}
+ #matchStatus{width:100%;justify-content:space-between;min-height:20px;font-size:14px}
  .bar img{width:32px;height:32px}
  #panelList{padding:8px}
  #games article{padding:9px}
  #games .title{gap:7px}
  #games .star{width:28px}
  #games code{margin-left:35px}
- .actions>*{padding:0 6px;font-size:13px}
+ .actions>*{padding:0 6px;font-size:14px}
  #games article .title h2{font-size:16px}
  #games strong{max-width:148px}
  #host{padding:12px}
@@ -104,7 +104,7 @@ footer{margin:16px 0;font-size:13px;gap:10px;flex-wrap:wrap}
 #poorLabel{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}
 #showPoor{accent-color:var(--brass);width:17px;min-height:18px;margin:0}
 #account{display:inline-flex;align-items:center;gap:10px}
-#account :is(a,button){color:var(--brass);min-height:44px;display:inline-flex;align-items:center;font-size:13px}
+#account :is(a,button){color:var(--brass);min-height:44px;display:inline-flex;align-items:center;font-size:14px}
 #signIn .actions{justify-content:start;margin-top:18px}
 
 /* Classic server-browser window: olive panels, hard bevels and yellow labels,
@@ -164,7 +164,7 @@ blockquote{background:var(--panel-lo)}
 #games.grid article:is(:hover,:focus-within){background:#1c221a;box-shadow:0 0 0 2px var(--brass),0 10px 24px #0008}
 #games.grid .title{flex:1 0 100%;display:block}
 #games.grid .title h2{font-size:19px;text-shadow:0 1px 3px #000}
-#games.grid :is(small,strong,code){color:#e3e8db;font-size:13px;text-shadow:0 1px 2px #000}
+#games.grid :is(small,strong,code){color:#e3e8db;font-size:14px;text-shadow:0 1px 2px #000}
 #games.grid small{margin-top:2px}
 #games.grid strong{flex:1;text-align:left;max-width:none;white-space:nowrap}
 #games.grid code{position:absolute;left:10px;top:10px;margin:0;padding:4px 9px;background:#12170fd9}

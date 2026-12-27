@@ -107,9 +107,10 @@ If Classic displays **Reduced physics**, the host switched to sweep collisions. 
 | 8091 | None | Local preview of the generated Pages artifact |
 | 8093 | GET /v1/rooms and WebSocket upgrade | Occupancy, friends signaling and relay |
 | 8093 | /v1/community and the paths under it | [Votes, stars and GitHub sign-in](ratings.md) |
-| 8911 | WebSocket /v1/play/classic | Classic simulation |
+| 8911 | WebSocket /v1/play/classic | Classic Dust2 simulation |
+| 8912 | WebSocket /v1/play/office | Classic Office simulation |
 
-The parent starts one fixed child process with a minimal environment. It reports occupancy on changes and every two seconds. The directory removes a room after 5.5 seconds without a report. A child exit clears its entry immediately and schedules a restart with backoff. A full room stays visible with its join link disabled.
+The parent starts one fixed child process for each public game with a minimal environment. Each reports occupancy on changes and every two seconds. The directory removes a room after 5.5 seconds without a report. A child exit clears its entry immediately and schedules a restart with backoff. A full room stays visible with its join link disabled.
 
 The room list returns only a version and an array of id, players, capacity and active. It accepts no submissions. The browser builds launch paths from known IDs. It discards unexpected fields, including links. When data fails validation or a refresh fails it removes the join links until a successful refresh. No LAN status, private rooms, profiles, host controls, cookies or database credentials are required. Votes are separate, and the room list works without them.
 

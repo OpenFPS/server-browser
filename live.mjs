@@ -5,7 +5,7 @@ import {matchRelay} from './turn.mjs'
 import {createServer} from 'node:http'
 import {fork} from 'node:child_process'
 import {resolve} from 'node:path'
-import {localOrigin,modes,parseRooms,publicOrigin,sessionMode,siteOrigins} from './game/pages/live.js'
+import {liveGames,localOrigin,modes,parseRooms,publicOrigin,sessionMode,siteOrigins} from './game/pages/live.js'
 import {preview} from './live-preview.mjs'
 import {scan,catalog} from './pages/forks.js'
 import {community,credentials,store} from './community.mjs'
@@ -74,10 +74,10 @@ function stop(code){
 }
 process.once('SIGTERM',()=>stop(0))
 process.once('SIGINT',()=>stop(0))
-function startRoom(id,index,attempt=0){
+function startRoom(id,attempt=0){
     if(stopping)return
     const start=performance.now()
-    const env={PORT:String(8911+index),LIVE_MODE:id,LIVE_ORIGIN:origin}
+    const env={PORT:String(liveGames[id].port),LIVE_MODE:id,GAME_MAP:liveGames[id].map,LIVE_ORIGIN:origin}
     if(process.env.GAME_MIX)env.GAME_MIX=process.env.GAME_MIX
     const child=fork(resolve('game/runtime/server.mjs'),[],{cwd:resolve('game/runtime'),env,execArgv:[]})
     children.add(child)
@@ -110,11 +110,11 @@ function startRoom(id,index,attempt=0){
       if(performance.now()-start>30000)attempt=0
       const delay=Math.min(30000,1000*2**attempt)
       console.error(id+' stopped. Retrying in '+delay+' ms')
-      setTimeout(()=>startRoom(id,index,attempt+1),delay).unref()
+      setTimeout(()=>startRoom(id,attempt+1),delay).unref()
     })
 }
 api.listen(8093,address,()=>{
   console.log('Match directory http://127.0.0.1:8093/v1/rooms accepting '+origin)
   if(production)discover()
-  for(const [index,id] of modes.entries())startRoom(id,index)
+  for(const id of modes)startRoom(id)
 })

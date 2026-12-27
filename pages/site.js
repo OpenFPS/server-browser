@@ -201,7 +201,7 @@ function render(){
       action.classList.add('joinLive')
     }
     action.textContent=multi?full?'Full':'Join':directory.solo?'Play':'Host guide'
-    if(!multi||!full)action.href=directory.solo?'./dust2/'+(params.size?'?'+params:''):base+r.guide
+    if(!multi||!full)action.href=directory.solo?'./'+(r.page??'dust2')+'/'+(params.size?'?'+params:''):base+r.guide
     action.setAttribute('aria-label',action.textContent+' '+(r.label||title(r)))
     el('.find').hidden=multi||!!r.maker||!service
     el('.find').setAttribute('aria-label','Search for open games · '+title(r))
@@ -254,7 +254,8 @@ async function start(){
     if(Array.isArray(saved))favorites=new Set(saved.filter(id=>typeof id==='string'))
   }catch{}
   rooms.push(
-    {id:'classic',solo:directory.solo===true,TITLE:'Classic Dust2',MAP:'de_dust2',MODE:'Bomb defusal',DESCRIPTION:'Choose a team, customize your loadout and attack or defend two bomb sites.',cover:'classic-team4',guide:'/blob/main/docs/development.md#classic-runtime'})
+    {id:'classic',solo:directory.solo===true,TITLE:'Classic Dust2',MAP:'de_dust2',MODE:'Bomb defusal',DESCRIPTION:'Choose a team, customize your loadout and attack or defend two bomb sites.',cover:'classic-team4',guide:'/blob/main/docs/development.md#classic-runtime'},
+    {id:'office',page:'office',solo:directory.solo===true,TITLE:'Classic Office',MAP:'cs_office',MODE:'Hostage rescue',DESCRIPTION:'Lead the hostages out through the snow, or keep the rescuers away from them.',cover:'classic-office',guide:'/blob/main/docs/development.md#classic-runtime'})
   for(const button of document.querySelectorAll('nav button')){
     button.disabled=false
     button.onclick=()=>pick(button.id)

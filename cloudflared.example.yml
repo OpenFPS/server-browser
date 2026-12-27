@@ -13,4 +13,9 @@ ingress:
     service: http://127.0.0.1:8911
     originRequest:
       httpHostHeader: 127.0.0.1:8911
+  - hostname: api.openfps.gg
+    path: ^/v1/play/office$
+    service: http://127.0.0.1:8912
+    originRequest:
+      httpHostHeader: 127.0.0.1:8912
   - service: http_status:404
