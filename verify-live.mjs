@@ -72,7 +72,7 @@ try{
     const res=await fetch(site+'directory.json',{redirect:'error',signal:AbortSignal.timeout(10000)})
     assert.equal(res.status,200)
     const build=await res.json()
-    assert.equal(build.name.toLowerCase(),browser)
+    assert.equal(build.name.toLowerCase(),browser.toLowerCase())
     assert.match(build.sha,/^[0-9a-f]{40}$/)
     if(process.env.EXPECTED_SHA)assert.equal(build.sha,process.env.EXPECTED_SHA)
     console.log('Published commit',build.sha)
