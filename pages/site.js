@@ -7,6 +7,7 @@ import {game} from '../game/pages/project.js'
 import {readCommunity,ranked,poor,rating} from './rank.js'
 import {link} from '../game/pages/listing.js'
 import {modLine} from '../game/runtime/public/mod-info.js'
+import {inline} from '../game/runtime/public/markdown.js'
 const base='https://github.com/'+game
 const decode=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes)
 const json=async (path,max=131072,timeout)=>JSON.parse(decode(await fetchBytes(path,max,timeout)))
@@ -209,7 +210,7 @@ function render(){
     el('.details').setAttribute('aria-label','Info · '+title(r))
     el('.details').onclick=()=>{
       $('#title').textContent=r.label||r.TITLE
-      $('#info p').textContent=r.DESCRIPTION
+      $('#info p').replaceChildren(...inline(r.DESCRIPTION))
       $('.credit').textContent=(r.info?modLine(r.info).replace(/^.*?· /,'')+' · ':'')+(r.maker?r.name+' · v'+r.VERSION+' · '+r.sha.slice(0,8):format(r))+
         (m?' · '+m.players+' of '+m.capacity+' players. Public matches run on the community host.':r.info?' · Runs in a sandbox. Not reviewed.':'')
       dialog.showModal()

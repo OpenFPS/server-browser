@@ -16,7 +16,7 @@ function read(path){
   return readFileSync(path)
 }
 // Browser modules import the shared rules from the pinned game. Published, they sit side by side.
-const flat=path=>read(path).toString().replaceAll("'../game/pages/","'./").replaceAll("'../game/runtime/public/mod-info.js'","'./mod-info.js'")
+const flat=path=>read(path).toString().replaceAll("'../game/pages/","'./").replaceAll("'../game/runtime/public/","'./")
 const solo=!process.argv.includes('--directory-only')
 const live=solo&&process.argv.includes('--local-live')?'local':
   solo&&process.env.LIVE_MATCHES==='true'&&name.toLowerCase()===names.browser?'public':'off'
@@ -29,6 +29,7 @@ let page=fill(read('pages/index.html'))
 if(live!=='off')page=page.replace('connect-src ','connect-src '+(live==='local'?'http://127.0.0.1:8093':publicOrigin)+' ')
 writeFileSync(out+'/index.html',page)
 for(const file of ['site.js','forks.js','rank.js'])writeFileSync(out+'/'+pending+'/'+file,flat('pages/'+file))
+writeFileSync(out+'/'+pending+'/markdown.js',fromGame('runtime/public/markdown.js'))
 writeFileSync(out+'/'+pending+'/site.css',read('pages/site.css'))
 writeFileSync(out+'/'+pending+'/style.css',Buffer.concat([read('public/style.css'),fromGame('runtime/public/classic.css')]))
 writeFileSync(out+'/release.json',JSON.stringify({public:false}))
