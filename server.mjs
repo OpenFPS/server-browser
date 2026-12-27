@@ -28,9 +28,6 @@ files.get('/style.css').data=Buffer.concat([files.get('/style.css').data,readFil
 if (!files.has('/local-classic.png') && existsSync('game/docs/screenshots/classic-team4.jpg')) {
   files.set('/local-classic.png',{type:'image/jpeg',data:readFileSync('game/docs/screenshots/classic-team4.jpg')})
 }
-if (!files.has('/local-quickdraw.jpg') && existsSync('game/docs/screenshots/quickdraw.jpg')) {
-  files.set('/local-quickdraw.jpg',{type:'image/jpeg',data:readFileSync('game/docs/screenshots/quickdraw.jpg')})
-}
 let rooms = []
 async function refresh() {
   const next = await Promise.all(entries.map(async e => ({

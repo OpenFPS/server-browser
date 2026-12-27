@@ -26,7 +26,6 @@ test('invite broker binds identities, enforces the build and frees all seats on 
   const owner=await connect('new')
   const {created:key}=await next(owner)
   assert.match(key,/^[0-9a-f]{48}$/)
-  assert.equal((await once(await connect(key,'quickdraw'),'close'))[0],4011)
   assert.equal((await once(await connect(key,'classic','b'.repeat(40)),'close'))[0],4013)
   const guests=[]
   for(let id=1;id<=9;id++){

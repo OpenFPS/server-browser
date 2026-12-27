@@ -28,7 +28,8 @@ const web=preview();let b
 try{
   b=await playwright[name].launch()
   const p=await b.newPage({viewport:{width:1160,height:800}}),errors=[]
-  p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message))
+  let step='opening'
+  p.setDefaultTimeout(12000);p.on('pageerror',e=>errors.push(e.message+' (after '+step+')'))
   // A local page asks GitHub itself. Answer like the match host's catalog.
   await p.route('https://api.github.com/**',r=>r.fulfill({headers:{'access-control-allow-origin':'*'},json:r.request().url().includes('/forks?')?
     releases.map(({name})=>({fork:true,has_pages:true,full_name:name,default_branch:'main'})):{commit:{sha}}}))
@@ -57,13 +58,18 @@ try{
   await row('ben/game').locator('.down').click();await row('ben/game').getByText('80% of 10').waitFor()
   await p.locator('[data-list=""]').click()
   await row('tester/game').locator('.up').click();await p.getByText('You cannot rate your own game.').waitFor();await p.keyboard.press('Escape')
+  step='voting'
   // Still there after a reload, and gone after signing out.
   await p.reload();await p.getByText('Signed in as Tester').waitFor();await row('anna/game').waitFor()
   assert.equal(await row('anna/game').locator('.up').getAttribute('aria-pressed'),'true')
   await p.getByText('Sign out').click();await p.getByText('Sign in with GitHub to vote').waitFor()
+  step='signing out'
   await p.goto(site+'/?signin=new');await p.getByText('less than two weeks old').waitFor();assert.equal(p.url(),site+'/')
+  // The reload below would cut off requests, which WebKit can report as errors. Let the list finish.
+  await row('anna/game').waitFor()
   // A host without votes, or none at all: the page as it was.
   await p.route(self+'/v1/community',r=>r.fulfill({status:404,body:'{}',headers:{'access-control-allow-origin':site,'access-control-allow-credentials':'true'}}))
+  step='the last reload'
   await p.reload();await row('anna/game').waitFor();assert.equal(await p.locator('#lists').isVisible(),false);assert.equal(await row('anna/game').locator('.up').isVisible(),false)
   assert.deepEqual(errors,[])
   console.log(name+': signed in, voted, starred and browsed the lists')

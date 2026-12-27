@@ -28,7 +28,7 @@ Keep the game on GitHub Pages and keep the match tunnel at `api.counter-strike.c
 SITE_ORIGIN=https://counter-strike.community npm run live:public
 ```
 
-5. Check the response below for HTTP 200 and an allow-origin header matching the new site. Open a game on one device and choose Multiplayer in its lobby to create a named room. Join from the Multiplayer tab on another device and test a private invite. Check both games. Confirm the old Pages URL redirects correctly.
+5. Check the response below for HTTP 200 and an allow-origin header matching the new site. Open a game on one device and choose Multiplayer in its lobby to create a named room. Join from the Multiplayer tab on another device and test a private invite. Confirm the old Pages URL redirects correctly.
 
 ```sh
 curl -i -H 'Origin: https://counter-strike.community' https://api.counter-strike.community/v1/rooms

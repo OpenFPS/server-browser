@@ -8,9 +8,10 @@ const site=await serve(readFileSync('dist/current','utf8').trim())
 const directory=JSON.parse(site.files.get('directory.json'))
 assert.equal(directory.release,null)
 assert(!/__[A-Z]+__/.test(site.files.get('index.html').toString()),'Unfilled repository name')
-const config={title:'Test drill',goal:6,seconds:60,radius:18,distances:[250,800],guns:['scout']}
-const manifest={name:'demo/sky',sha:'1'.repeat(40),digest:await digest(Buffer.from(JSON.stringify(config))),public:true,
-  TITLE:'Demo',VERSION:'1.0.0',MODE:'Drill',MAP:'Long A',DESCRIPTION:'Test',kind:'range-v1',config}
+// A game made by somebody else.
+const code="export const info={name:'Gun game',version:'1.0.0',uses:['weapons']}\nexport const createMode=()=>({})"
+const hash=await digest(Buffer.from(code))
+const manifest={public:true,kind:'mod-v1',name:'demo/sky',sha:'1'.repeat(40),digest:hash,info:{name:'Gun game',version:'1.0.0',description:'',uses:['weapons']}}
 let b
 try{
   const browser={chromium,firefox,webkit}[process.env.PAGES_BROWSER||'chromium']
@@ -55,7 +56,7 @@ try{
   assert.equal(await p.getAttribute('#live','aria-pressed'),'true')
   await p.click('#all')
   if(directory.solo){
-    for(const slug of ['dust2','quickdraw'])assert.equal(await p.locator('a[href="./'+slug+'/"]').count(),1)
+    assert.equal(await p.locator('a[href="./dust2/"]').count(),1)
     await checkGames({b,browser,p,base:site.base,release:site.release,directory,errors})
     await p.click('#all')
   }
@@ -65,10 +66,10 @@ try{
   assert.equal(await p.locator('article').count(),1)
   // Stars saved before the repository moved must still show up, and unstarring them must stick.
   const old=storageKey('pearsonkyle/counter-strike-community-web','directory','favorites')
-  await p.evaluate(old=>{localStorage.clear();localStorage.setItem(old,'["quickdraw"]')},old)
+  await p.evaluate(old=>{localStorage.clear();localStorage.setItem(old,'["classic"]')},old)
   await p.reload()
   await p.click('#saved')
-  assert.deepEqual(await p.locator('article').evaluateAll(list=>list.map(a=>a.dataset.room)),['quickdraw'])
+  assert.deepEqual(await p.locator('article').evaluateAll(list=>list.map(a=>a.dataset.room)),['classic'])
   await p.locator('.star').first().click()
   await p.reload()
   await p.click('#saved')
@@ -86,16 +87,14 @@ try{
     const launch=p.locator('[data-room="demo/sky"] a')
     await launch.waitFor()
     assert.equal(new URL(await launch.evaluate(a=>a.href)).origin,new URL(url).origin)
-    for(const change of [{kind:'html'},{digest:'0'.repeat(64)},{public:false}]){
+    for(const change of [{kind:'html'},{digest:'0'},{public:false}]){
       release={...manifest,...change}
       await p.click('#scan')
       await p.waitForFunction(()=>!document.querySelector('#scan').disabled)
       assert.equal(await launch.count(),0)
     }
-    // A game made by somebody else, from the list to its question and into the match.
-    const code="export const info={name:'Gun game',version:'1.0.0',uses:['weapons']}\nexport const createMode=()=>({})"
-    const hash=await digest(Buffer.from(code))
-    release={public:true,kind:'mod-v1',name:manifest.name,sha:manifest.sha,digest:hash,info:{name:'Gun game',version:'1.0.0',description:'',uses:['weapons']}}
+    // From the list to its question and into the match.
+    release=manifest
     await p.click('#scan')
     await launch.waitFor()
     assert.match(await p.textContent('[data-room="demo/sky"]'),/Gun game.*by demo/s)
@@ -106,9 +105,6 @@ try{
     await play.click('#playMod')
     await play.getByText('Mod: Gun game 1.0.0').waitFor({timeout:30000})
     await play.close()
-    release=manifest
-    await p.click('#scan')
-    await launch.waitFor()
     await p.route('https://api.github.com/**',route=>route.abort())
     await p.click('#scan')
     await p.waitForFunction(()=>document.querySelector('#discovery span').textContent.includes('unavailable or rate limited'))
@@ -116,5 +112,5 @@ try{
     assert.equal(await p.locator('iframe').count(),0)
   }
   assert.deepEqual(errors,[])
-  console.log('Project paths, favorites, worker simulations, SDK-only discovery and changed releases passed')
+  console.log('Project paths, favorites, worker simulations, sandboxed community games and changed releases passed')
 }finally{await b?.close();site.close()}

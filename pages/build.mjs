@@ -1,7 +1,7 @@
 // Builds counter-strike.community: the pinned game from game/, plus the server browser on top.
 import {execFileSync} from 'node:child_process'
 import {existsSync,lstatSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
-import {buildGame,buildShared,primary,read as fromGame} from '../game/pages/game.mjs'
+import {buildGame,buildShared,read as fromGame} from '../game/pages/game.mjs'
 import {publicOrigin} from '../game/pages/live.js'
 import {project} from '../game/pages/policy.js'
 import * as names from '../game/pages/project.js'
@@ -33,7 +33,7 @@ writeFileSync(out+'/'+pending+'/site.css',read('pages/site.css'))
 writeFileSync(out+'/'+pending+'/style.css',Buffer.concat([read('public/style.css'),fromGame('runtime/public/classic.css')]))
 writeFileSync(out+'/release.json',JSON.stringify({public:false}))
 const game={name:names.game,sha:execFileSync('git',['-C','game','rev-parse','HEAD'],{encoding:'utf8'}).trim()}
-writeFileSync(out+'/directory.json',JSON.stringify({name,sha,game,release:null,solo,standalone:false,primary:solo?primary:[]}))
+writeFileSync(out+'/directory.json',JSON.stringify({name,sha,game,release:null,solo}))
 seal(out)
 writeFileSync('dist/current',out)
 console.log('Pages artifact:',out,site)
