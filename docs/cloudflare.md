@@ -6,6 +6,7 @@ Keep the [game browser on GitHub Pages](https://counter-strike.community/). Use 
 | --- | --- |
 | `counter-strike.community/` | Game downloads, solo play and the server browser |
 | `api.counter-strike.community/v1/rooms` | HTTPS room directory |
+| `api.counter-strike.community/v1/community` | [Votes, stars and GitHub sign-in](ratings.md) |
 | `api.counter-strike.community/v1/play/classic` | Classic secure WebSocket |
 | `api.counter-strike.community/v1/play/quickdraw` | Quickdraw secure WebSocket |
 | `counter-strike.community` | Official game browser |
@@ -31,7 +32,7 @@ Only if delegation is missing, follow [Cloudflare's full setup](https://develope
 
 ## What goes live
 
-Pages periodically reads the room list and opens a secure WebSocket when someone joins. The host runs both simulations. The separate development directory on port 8088, its database and GitHub login stay private. Fork discovery continues to use GitHub. Do not point the tunnel at the repository, database or development directory.
+Pages periodically reads the room list and opens a secure WebSocket when someone joins. The host runs both simulations. The separate development directory on port 8088, its database and its own GitHub login stay private. Fork discovery continues to use GitHub. Do not point the tunnel at the repository, database or development directory.
 
 ## 1. Check the domain and install the connector
 
@@ -96,12 +97,12 @@ Validate the routing before adding DNS.
 
 ```sh
 "$CF" tunnel --config "$CONFIG" ingress validate
-for route in /v1/rooms /v1/play/classic /v1/play/quickdraw /auth/me; do
+for route in /v1/rooms /v1/community /v1/play/classic /v1/play/quickdraw /auth/me; do
   "$CF" tunnel --config "$CONFIG" ingress rule "https://api.counter-strike.community$route"
 done
 ```
 
-Expect ports **8093**, **8911**, **8912**, then **http_status:404**. Keep the three `httpHostHeader` overrides. The servers check those headers. Do not forward router ports or expose the LAN directory, preview, database or OAuth endpoints. See [ingress rules](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/configuration-file/).
+Expect ports **8093** twice, **8911**, **8912**, then **http_status:404**. Keep the `httpHostHeader` overrides. The servers check those headers. Do not forward router ports or expose the LAN directory, preview, database or the sign-in of the local directory. See [ingress rules](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/configuration-file/).
 
 ## 4. Switch the Mac from preview to public mode
 
@@ -115,7 +116,7 @@ lsof -nP -iTCP:8093 -sTCP:LISTEN
 
 If the directory is offline, start the service below. If the preview is running, wait for both rooms to be empty. Stop `npm run dev:live` with Control-C in its original terminal. If you cannot access that terminal, use the PID shown by lsof. Check `ps -p PID -o command=` and only use `kill -TERM PID` if the command is this project's `node live.mjs --preview`. Replace PID with the number. The preview and public services use the same ports.
 
-For a fresh clone, install Node 22.12+ and run `npm ci` and `npm run install:game` once. Use the same revision as the Pages client. Start the match service and keep this terminal open.
+For a fresh clone, install Node 22.13+ and run `npm ci` and `npm run install:game` once. Use the same revision as the Pages client. Start the match service and keep this terminal open.
 
 ```sh
 npm run live:public
@@ -127,7 +128,7 @@ Back in the **first terminal**, verify that the service accepts requests from th
 curl -i -H 'Origin: https://counter-strike.community' http://127.0.0.1:8093/v1/rooms
 ```
 
-Expect HTTP 200, an allow-origin header for `https://counter-strike.community` and both room IDs. Wait a few seconds for the first occupancy reports. This service needs neither PostgreSQL nor GitHub OAuth. Guest rooms are public. Before inviting players, set appropriate Cloudflare request and connection limits for the API hostname. Browser origin checks do not authenticate players.
+Expect HTTP 200, an allow-origin header for `https://counter-strike.community` and both room IDs. Wait a few seconds for the first occupancy reports. This service does not need PostgreSQL. A GitHub OAuth app is only needed [for votes](ratings.md). Guest rooms are public. Before inviting players, set appropriate Cloudflare request and connection limits for the API hostname. Browser origin checks do not authenticate players.
 
 ## 5. Connect the API hostname
 
@@ -210,7 +211,7 @@ With PEER_METRICS enabled, the service logs aggregate socket counts and applicat
 
 Keep the same public API hostname, tunnel UUID and Pages deployment. This is a planned handoff with a short interruption. Two computers running separate match processes behind the same tunnel can send players to different matches.
 
-1. On the new machine, install Node 22.12+ and cloudflared. Check out the same commit. Run `npm ci` and `npm run install:game`. Run `npm run live:public` under an unprivileged service account and repeat the local checks in step 4. Leave its connector stopped.
+1. On the new machine, install Node 22.13+ and cloudflared. Check out the same commit. Bring `.env.local` and [a backup of `community.db`](ratings.md#set-it-up-on-the-match-host) over privately to keep the votes. Run `npm ci` and `npm run install:game`. Run `npm run live:public` under an unprivileged service account and repeat the local checks in step 4. Leave its connector stopped.
 2. Transfer only the tunnel's UUID JSON and private YAML over a secure channel. Keep the account certificate on the administration Mac. Restrict both files to the service account, update the absolute credentials path and validate the new config with step 3's ingress checks.
 3. Wait for both rooms to empty. Stop the Mac connector, then start the new connector using the same UUID and its private config. Skip tunnel creation and DNS registration. Repeat the public checks in steps 5 and 6. If they fail, stop the new connector before restarting the Mac connector.
 4. Configure automatic startup for the match service and connector on the new computer. Verify a reboot, then retire the old match service. The rooms are in memory. Solo progress stays on each player's device.
