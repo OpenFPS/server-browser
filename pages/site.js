@@ -4,6 +4,8 @@ import {endpoints,parseRooms,sessionMode} from '../game/pages/live.js'
 import {project,fetchBytes,storageKey} from '../game/pages/policy.js'
 const $=selector=>document.querySelector(selector)
 import {game} from '../game/pages/project.js'
+import {link} from '../game/pages/listing.js'
+import {modLine} from '../game/runtime/public/mod-info.js'
 const base='https://github.com/'+game
 const decode=bytes=>new TextDecoder('utf-8',{fatal:true}).decode(bytes)
 const json=async (path,max=131072,timeout)=>JSON.parse(decode(await fetchBytes(path,max,timeout)))
@@ -23,10 +25,10 @@ const service=endpoints(live,location.origin)
 let matches=new Map(),pending=false,timer,failures=0,selected=''
 const dialog=$('#info')
 const search=$('[type=search]')
-const gamePath=r=>r.id==='classic'?'./dust2/':'./quickdraw/'
+const gamePath=r=>r.id==='classic'||r.info?'./dust2/':'./quickdraw/'
 const roomKey=r=>r.session||r.room||r.id
-const title=r=>r.preset?r.TITLE+' · '+r.name:r.TITLE
-const format=r=>r.preset?'Solo drill':r.id==='classic'?'Solo · 1v1–5v5':'Solo · 2–10'
+const title=r=>r.maker?r.TITLE+' by '+r.maker:r.TITLE
+const format=r=>r.info?'Solo · Friends':r.preset?'Solo drill':r.id==='classic'?'Solo · 1v1–5v5':'Solo · 2–10'
 const plural=(n,word)=>n+' '+word+(n===1?'':'s')
 function schedule(){
   clearTimeout(timer)
@@ -108,7 +110,7 @@ function render(){
     const el=s=>card.querySelector(s)
     el('img').src='./'+r.cover+'.jpg'
     el('code').textContent=r.MAP
-    el('small').textContent=r.session?r.TITLE+' · '+r.MODE:r.preset?r.MODE+' · '+r.name:r.MODE
+    el('small').textContent=r.session?r.TITLE+' · '+r.MODE:r.maker?'by '+r.maker+' · '+r.MODE:r.MODE
     el('h2').textContent=r.label||r.TITLE
     const m=matches.get(roomKey(r))
     const full=m&&m.players===m.capacity
@@ -124,7 +126,7 @@ function render(){
       if(!saved){$('#notice').hidden=false;$('#notice').textContent='Storage disabled. Favorites only last until reload.'}
     }
     const action=el('.start')
-    const params=new URLSearchParams(r.preset?{fork:r.id,preset:JSON.stringify(r.preset)}:{})
+    const params=new URLSearchParams(r.info?link(r):r.preset?{fork:r.id,preset:JSON.stringify(r.preset)}:{})
     if(!multi&&r.room&&matches.has(r.room))params.set('shared',r.room)
     if(multi){
       if(!r.session)params.set('live','1')
@@ -135,7 +137,7 @@ function render(){
     action.textContent=multi?full?'Full':'Join':directory.solo?'Play':'Host guide'
     if(!multi||!full)action.href=directory.solo?gamePath(r)+(params.size?'?'+params:''):base+r.guide
     action.setAttribute('aria-label',action.textContent+' '+(r.label||title(r)))
-    el('.find').hidden=multi||!!r.preset&&!matches.has(r.room)||!service
+    el('.find').hidden=multi||!!r.maker&&!matches.has(r.room)||!service
     el('.find').setAttribute('aria-label','Search for open games · '+title(r))
     el('.find').onclick=()=>{
       pick('live',r.id)
@@ -147,8 +149,8 @@ function render(){
     el('.details').onclick=()=>{
       $('#title').textContent=r.label||r.TITLE
       $('#info p').textContent=r.DESCRIPTION
-      $('.credit').textContent=(r.preset?r.name+' · v'+r.VERSION+' · '+r.sha.slice(0,8):format(r))+
-        (m?' · '+m.players+' of '+m.capacity+' players. Public matches run on the community host.':r.preset?' · Solo practice':'')
+      $('.credit').textContent=(r.info?modLine(r.info).replace(/^.*?· /,'')+' · ':'')+(r.maker?r.name+' · v'+r.VERSION+' · '+r.sha.slice(0,8):format(r))+
+        (m?' · '+m.players+' of '+m.capacity+' players. Public matches run on the community host.':r.info?' · Runs in a sandbox. Not reviewed.':r.preset?' · Solo practice':'')
       dialog.showModal()
     }
     $('#games').append(card)
@@ -159,7 +161,7 @@ function render(){
 async function discover(manual=false){
   const status=$('#discovery span')
   $('#scan').disabled=true
-  status.textContent='Checking public GitHub forks…'
+  status.textContent='Looking for community games…'
   // Drop old results before revalidation, including when GitHub is offline.
   for(let i=rooms.length-1;i>=0;i--)if(rooms[i].discovered)rooms.splice(i,1)
   render()
@@ -173,7 +175,7 @@ async function discover(manual=false){
       if(!rooms.some(r=>r.id===row.id))
         rooms.push({...row,discovered:true})
     }
-    status.textContent=rows.length+' published forks'+(failed?' · '+failed+' unavailable or out of date':'')+' · SDK presets only'
+    status.textContent=rows.length+' community games'+(failed?' · '+failed+' unavailable or out of date':'')
     render()
   }catch{status.textContent='GitHub unavailable or rate limited. Try again later.'}
   finally{$('#scan').disabled=false}

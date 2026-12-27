@@ -52,3 +52,16 @@ test('shared directory reconstructs room IDs and rejects changed data',async()=>
   data.releases[0].config.radius++
   await assert.rejects(readCatalog(data,primary))
 })
+
+const game={public:true,kind:'mod-v1',name:record.name,sha,digest:'c'.repeat(64),info:{name:'Gun game',version:'2.0.0',description:'',uses:['weapons']}}
+test('a community game is listed under its maker, by the hash of its file',async()=>{
+  const {rows}=await fixture(game),[r]=rows
+  assert.deepEqual([r.TITLE,r.maker,r.id,r.digest,r.room],['Gun game','abc','abc/scout',game.digest,null])
+  for(const change of [{digest:'x'},{info:{...game.info,uses:['files']}},{info:{...game.info,name:'a\u202e'}},{public:false},{name:'abc/other'}])
+    assert.equal((await fixture({...game,...change})).rows.length,0)
+  assert.equal((await fixture(game,'b'.repeat(40))).rows.length,0)
+  const {catalog,readCatalog}=await import('../pages/forks.js'),data=catalog(rows,0)
+  assert.deepEqual((await readCatalog(data,primary)).rows,rows)
+  data.releases[0].info.name=''
+  await assert.rejects(readCatalog(data,primary))
+})

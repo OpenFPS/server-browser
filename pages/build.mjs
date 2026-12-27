@@ -16,7 +16,7 @@ function read(path){
   return readFileSync(path)
 }
 // Browser modules import the shared rules from the pinned game. Published, they sit side by side.
-const flat=path=>read(path).toString().replaceAll("'../game/pages/","'./")
+const flat=path=>read(path).toString().replaceAll("'../game/pages/","'./").replaceAll("'../game/runtime/public/mod-info.js'","'./mod-info.js'")
 const solo=!process.argv.includes('--directory-only')
 const live=solo&&process.argv.includes('--local-live')?'local':
   solo&&process.env.LIVE_MATCHES==='true'&&name.toLowerCase()===names.browser?'public':'off'
