@@ -7,8 +7,8 @@ async function read(url,max){
 }
 // A game that runs in the sandbox. Many may share a name, so its maker always goes with it.
 export function modListing(record){
-  const l=listing(record),{name,version,description}=l.info
-  return {...l,id:l.name.toLowerCase(),maker:l.name.split('/')[0],cover:'classic-ak47',
+  const l=listing(record),{name,version,description,cover}=l.info
+  return {...l,id:l.name.toLowerCase(),maker:l.name.split('/')[0],cover:cover?'cover-'+cover:'classic-ak47',
     TITLE:name,MODE:'Community game',MAP:'de_dust2',DESCRIPTION:description||'A game made from Classic Dust2.',VERSION:version}
 }
 export async function scan(load=read){

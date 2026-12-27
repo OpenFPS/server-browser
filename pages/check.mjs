@@ -11,7 +11,7 @@ assert(!/__[A-Z]+__/.test(site.files.get('index.html').toString()),'Unfilled rep
 // A game made by somebody else.
 const code="export const info={name:'Gun game',version:'1.0.0',uses:['weapons']}\nexport const createMode=()=>({})"
 const hash=await digest(Buffer.from(code))
-const manifest={public:true,kind:'mod-v1',name:'demo/sky',sha:'1'.repeat(40),digest:hash,info:{name:'Gun game',version:'1.0.0',description:'The **knife** wins <b>',uses:['weapons']}}
+const manifest={public:true,kind:'mod-v1',name:'demo/sky',sha:'1'.repeat(40),digest:hash,info:{name:'Gun game',version:'1.0.0',description:'The **knife** wins <b>',cover:'guns',uses:['weapons']}}
 let b
 try{
   const browser={chromium,firefox,webkit}[process.env.PAGES_BROWSER||'chromium']
@@ -99,13 +99,13 @@ try{
     await launch.waitFor()
     assert.match(await p.textContent('[data-room="demo/sky"]'),/Gun game.*by demo/s)
     if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/list.png'})
+    await p.waitForFunction(()=>{const i=document.querySelector('[data-room="demo/sky"] img');return i.src.endsWith('/cover-guns.jpg')&&i.naturalWidth})
     await p.click('[data-room="demo/sky"] .details')
     assert.equal(await p.innerHTML('#info p'),'The <strong>knife</strong> wins &lt;b&gt;')
     await p.keyboard.press('Escape')
     const play=await b.newPage()
     await play.route('https://demo.github.io/sky/mods/'+hash+'.js',route=>route.fulfill({body:code,headers:{'access-control-allow-origin':'*'}}))
     await play.goto(await launch.evaluate(a=>a.href))
-    await play.click('#playMod')
     await play.getByText('Version 1.0.0').waitFor({timeout:30000})
     await play.close()
     await p.route('https://api.github.com/**',route=>route.abort())
