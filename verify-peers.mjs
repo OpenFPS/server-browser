@@ -28,7 +28,7 @@ async function page(){
   return p
 }
 try{
-  for(const slug of ['dust2']){
+  for(const slug of ['dust2','office']){
     const host=await page()
     await host.goto(site+slug+'/')
     await host.click('#multiplayer')

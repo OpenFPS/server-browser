@@ -6,6 +6,18 @@ This pilot connects the Pages game client to the public Classic Dust2 rooms, whi
 
 ![Multiplayer rooms and available seats](screenshots/live-matches.jpg)
 
+## Which kind of room
+
+| Room | Runs on | Good | Not so good |
+| --- | --- | --- | --- |
+| Public | The match host | Fair: the server decides every hit. Players never see each other's IP address. It goes on when somebody leaves | Slower the farther away you are. Three named rooms at a time. Classic games only |
+| Private | The match host | The same, for those who have the invite and the password | The same |
+| Friends · P2P, **Try direct** | The host's tab | The least delay between people who live near each other. A guest can take over. Community games too | Players see each other's IP address. The host's computer decides every hit |
+| Friends · P2P, **Relay only** | The host's tab | Works on nearly every network, and hides IP addresses from the others | A little more delay. The host's computer decides every hit |
+| Friends · No server | The host's tab | Works while the match host is down | A link and a code for each friend. Some networks block it. It ends when the host leaves |
+
+A direct room falls back to the relay by itself when a direct path fails or breaks. Movement, damage and hit registration are the same code everywhere.
+
 ## Friends-only browser hosting
 
 1. Choose **Play** for your game. In its lobby choose **Multiplayer → Friends · P2P**. Use **Try direct** to negotiate WebRTC or **Relay only** to keep your network address private from the other players.

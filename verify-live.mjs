@@ -203,7 +203,8 @@ try{
     await list.getByText('API offline').waitFor()
     assert.equal(await list.locator('.joinLive').count(),0)
     await list.click('#all')
-    assert.equal(await list.locator('article a.start[href]').count(),modes.length)
+    // Community games may be listed below them.
+    for(const mode of modes)assert.equal(await list.locator('[data-room="'+mode+'"] a.start[href]').count(),1)
     await list.unroute(api)
     await list.click("#live")
     await list.click('#retryLive')
