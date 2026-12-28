@@ -99,11 +99,12 @@ try{
     const launch=p.locator('[data-room="demo/sky"] a')
     await launch.waitFor()
     assert.equal(new URL(await launch.evaluate(a=>a.href)).origin,new URL(url).origin)
-    for(const change of [{kind:'html'},{digest:'0'},{public:false}]){
+    // A release that makes no sense may be a deployment under way: the last good one stays. A withdrawn one goes.
+    for(const [change,left] of [[{kind:'html'},1],[{digest:'0'},1],[{public:false},0]]){
       release={...manifest,...change}
       await p.click('#scan')
       await p.waitForFunction(()=>!document.querySelector('#scan').disabled)
-      assert.equal(await launch.count(),0)
+      assert.equal(await launch.count(),left)
     }
     // From the list to its question and into the match.
     release=manifest
@@ -123,7 +124,7 @@ try{
     await p.route('https://api.github.com/**',route=>route.abort())
     await p.click('#scan')
     await p.waitForFunction(()=>document.querySelector('#discovery span').textContent.includes('unavailable or rate limited'))
-    assert.equal(await launch.count(),0)
+    assert.equal(await launch.count(),1)
     assert.equal(await p.locator('iframe').count(),0)
   }
   assert.deepEqual(errors,[])

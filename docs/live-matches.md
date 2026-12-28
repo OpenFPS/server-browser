@@ -139,7 +139,13 @@ The room list returns only a version and an array of id, players, capacity and a
 
 Listed games run in the sandbox, solo or in friends rooms. The invitation names the game by its hash, and each guest is asked before it runs. The match host never runs them.
 
-The public browser fetches the cached catalog from `GET /v1/rooms?catalog=1` and verifies each release again. The service refreshes every ten minutes and stops serving cached entries after fifteen minutes. **Refresh games** queries GitHub directly. When the API cannot supply a catalog the static browser falls back to GitHub.
+The public browser fetches the cached catalog from `GET /v1/rooms?catalog=1` and verifies each release again. The service refreshes every ten minutes.
+
+A game stays listed when the engine moves on, however old its fork is: only its one file runs, and that asks for a version of the API, not for a version of the engine. When its site does not answer, or answers nonsense, the last good release stays for a week. It goes at once when its maker sets `PUBLIC=false`, deletes the fork or turns Pages off, or when a moderator removes it. The last good list is kept in `community.db`, so a restart does not empty it.
+
+Before a release, `npm run test:games` plays every listed game on the new engine with bots, and stops the release if one that plays on the version online no longer does. The repository variable `ACCEPT_BROKEN` (`owner/game`, separated by commas) lets it through anyway.
+
+**Refresh games** queries GitHub directly. When the API cannot supply a catalog the static browser falls back to GitHub.
 
 In All, select Find games to filter Multiplayer. Choose Join to enter a running game. The Multiplayer tab shows rooms with open seats by default. API timing includes the directory response and transport overhead. The in-game HUD measures game round trips. Counts exclude bots and spectators. No player names are sent to the directory.
 

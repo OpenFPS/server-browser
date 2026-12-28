@@ -7,19 +7,28 @@ import {fork} from 'node:child_process'
 import {resolve} from 'node:path'
 import {liveGames,localOrigin,modes,parseRooms,publicOrigin,sessionMode,siteOrigins} from './game/pages/live.js'
 import {preview} from './live-preview.mjs'
-import {scan,catalog} from './pages/forks.js'
+import {scan,catalog,remembered,restored,patience} from './pages/forks.js'
 import {community,credentials,store} from './community.mjs'
-let published,scannedAt=0,games=new Set()
 const ratings=store(process.env.COMMUNITY_DB||'community.db')
-// Only data from opted-in, current SDK releases. No client-selected URLs or code.
+const saved=ratings.listed()
+let published,games=new Set(),known=restored(saved.games),scannedAt=saved.at,failed=0
+function publish(){
+  const removed=new Set(ratings.removed().map(r=>r.game)),rows=known.filter(row=>!removed.has(row.id))
+  games=new Set(rows.map(row=>row.id))
+  published=JSON.stringify(catalog(rows,failed))
+}
+if(scannedAt)publish()
+// Only data from opted-in SDK releases. No client-selected URLs or code.
 async function discover(){
   try{
-    const {rows:all,failed}=await scan(),removed=new Set(ratings.removed().map(r=>r.game))
-    const rows=all.filter(row=>!removed.has(row.id))
-    games=new Set(rows.map(row=>row.id))
-    published=JSON.stringify(catalog(rows,failed))
-    scannedAt=Date.now()
+    const found=await scan(),now=Date.now()
+    known=remembered(known,found,now)
+    failed=found.missed.length
+    scannedAt=now
+    ratings.list(known,now)
   }catch{console.warn('Community discovery unavailable. Retrying later.')}
+  // Also when GitHub is away, so that a game removed meanwhile goes.
+  if(scannedAt)publish()
   if(!stopping)setTimeout(discover,600000).unref()
 }
 const production=process.argv.includes('--public')
@@ -44,7 +53,7 @@ const api=createServer((req,res)=>{
   res.setHeader('Access-Control-Allow-Origin',origin)
   res.setHeader('Content-Type','application/json')
   if(listing){
-    if(!published||Date.now()-scannedAt>15*60*1000){res.writeHead(503);return res.end()}
+    if(!published||Date.now()-scannedAt>patience){res.writeHead(503);return res.end()}
     return res.end(published)
   }
   const rooms=[]

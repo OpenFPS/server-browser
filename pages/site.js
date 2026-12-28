@@ -1,4 +1,4 @@
-import {scan,readCatalog} from './forks.js'
+import {scan,readCatalog,remembered} from './forks.js'
 import {live} from './deployment.js'
 import {endpoints,parseRooms,sessionMode} from '../game/pages/live.js'
 import {project,fetchBytes} from '../game/pages/policy.js'
@@ -228,22 +228,19 @@ async function discover(manual=false){
   const status=$('#discovery span')
   $('#scan').disabled=true
   status.textContent='Looking for community games…'
-  // Drop old results before revalidation, including when GitHub is offline.
-  for(let i=rooms.length-1;i>=0;i--)if(rooms[i].discovered)rooms.splice(i,1)
-  render()
   try{
     let shared
     if(service&&live==='public'&&!manual){
-      try{shared=readCatalog(await json(service.api+'?catalog=1',524288,3500))}catch{}
+      try{shared=readCatalog(await json(service.api+'?catalog=1',2097152,3500))}catch{}
     }
-    const {rows,failed}=shared||await scan()
-    for(const row of rows){
-      if(!rooms.some(r=>r.id===row.id))
-        rooms.push({...row,discovered:true})
-    }
-    status.textContent=plural(rows.length,'community game')+(failed?' · '+failed+' unavailable or out of date':'')
+    // What is on the page stays there until there is something newer.
+    const found=shared?null:await scan(),known=rooms.filter(r=>r.discovered)
+    const rows=shared?.rows??remembered(known,found),failed=shared?.failed??found.missed.length
+    for(const row of known)rooms.splice(rooms.indexOf(row),1)
+    for(const row of rows)if(!rooms.some(r=>r.id===row.id))rooms.push({seen:Date.now(),...row,discovered:true})
+    status.textContent=plural(rows.length,'community game')+(failed?' · '+failed+' not reachable right now':'')
     render()
-  }catch{status.textContent='GitHub unavailable or rate limited. Try again later.'}
+  }catch{status.textContent='GitHub unavailable or rate limited. '+(rooms.some(r=>r.discovered)?'Showing the last list.':'Try again later.')}
   finally{$('#scan').disabled=false}
 }
 async function start(){

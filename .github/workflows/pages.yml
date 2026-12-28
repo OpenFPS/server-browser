@@ -53,6 +53,10 @@ jobs:
         env:
           LIVE_MATCHES: ${{ vars.LIVE_MATCHES }}
       - run: npm run keep
+      - name: Play the listed games on this version
+        run: npm run test:games
+        env:
+          ACCEPT_BROKEN: ${{ vars.ACCEPT_BROKEN }}
       - run: npm run test:pages
       - run: npm run test:peer-seats
       - name: Verify the directory without running match hosts

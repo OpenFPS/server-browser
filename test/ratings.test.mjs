@@ -108,3 +108,10 @@ test('the lists rank by what enough people think',()=>{
   assert.equal(rating(g(95,5,3)),'95% of 100 votes · ★ 3');assert.equal(rating(undefined),'No votes yet')
   for(const bad of [null,{version:2},{version:1,games:{a:{up:-1}},removed:[]},{version:1,games:{},removed:0}])assert.throws(()=>readCommunity(bad))
 })
+test('the list of games outlives a restart of the match host',()=>{
+  const db=store()
+  assert.deepEqual(db.listed(),{games:[],at:0})
+  db.list([{name:'a/b'}],5);db.list([{name:'c/d'}],7)
+  assert.deepEqual(db.listed(),{games:[{name:'c/d'}],at:7})
+  db.close()
+})

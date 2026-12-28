@@ -18,6 +18,7 @@
     "preview": "node preview.mjs",
     "test:favorites": "node --env-file-if-exists=.env verify-favorites.mjs",
     "build": "node pages/build.mjs",
+    "test:games": "node check-games.mjs",
     "test:pages": "node pages/check.mjs",
     "keep": "node game/pages/keep.mjs https://openfps.gg/",
     "build:directory": "node pages/build.mjs --directory-only",

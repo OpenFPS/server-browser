@@ -15,7 +15,8 @@ export function store(file=':memory:',now=Date.now){
     CREATE TABLE IF NOT EXISTS ratings(game TEXT NOT NULL,user INTEGER NOT NULL,vote INTEGER NOT NULL,voted INTEGER NOT NULL,
       star INTEGER NOT NULL,PRIMARY KEY(user,game)) STRICT;
     CREATE TABLE IF NOT EXISTS sessions(key TEXT PRIMARY KEY,user INTEGER NOT NULL,login TEXT NOT NULL,until INTEGER NOT NULL) STRICT;
-    CREATE TABLE IF NOT EXISTS removed(game TEXT PRIMARY KEY,reason TEXT NOT NULL,at INTEGER NOT NULL) STRICT`)
+    CREATE TABLE IF NOT EXISTS removed(game TEXT PRIMARY KEY,reason TEXT NOT NULL,at INTEGER NOT NULL) STRICT;
+    CREATE TABLE IF NOT EXISTS listed(one INTEGER PRIMARY KEY CHECK(one=1),games TEXT NOT NULL,at INTEGER NOT NULL) STRICT`)
   const q=Object.fromEntries(Object.entries({
     one:'SELECT vote,voted,star FROM ratings WHERE user=? AND game=?',
     put:`INSERT INTO ratings(user,game,vote,voted,star) VALUES(?,?,?,?,?)
@@ -26,7 +27,8 @@ export function store(file=':memory:',now=Date.now){
       sum(vote=1 AND voted>?1) weekUp,sum(vote=-1 AND voted>?1) weekDown FROM ratings GROUP BY game`,
     enter:'INSERT INTO sessions VALUES(?,?,?,?)',who:'SELECT user,login FROM sessions WHERE key=? AND until>?',
     leave:'DELETE FROM sessions WHERE key=?',expire:'DELETE FROM sessions WHERE until<=?',
-    removed:'SELECT game,reason FROM removed ORDER BY game',remove:'INSERT OR REPLACE INTO removed VALUES(?,?,?)',restore:'DELETE FROM removed WHERE game=?'
+    removed:'SELECT game,reason FROM removed ORDER BY game',remove:'INSERT OR REPLACE INTO removed VALUES(?,?,?)',restore:'DELETE FROM removed WHERE game=?',
+    listed:'SELECT games,at FROM listed',list:'INSERT OR REPLACE INTO listed VALUES(1,?,?)'
   }).map(([k,sql])=>[k,db.prepare(sql)]))
   return {
     rate(user,game,{vote,star}){
@@ -45,6 +47,9 @@ export function store(file=':memory:',now=Date.now){
     removed:()=>q.removed.all().map(r=>({...r})),
     remove:(game,reason)=>{if(!gameId.test(game))throw Error('Expected owner/repository in lower case');q.remove.run(game,reason,now())},
     restore:game=>q.restore.run(game).changes>0,
+    // The last good list of games, so that a restart does not empty it.
+    listed(){const r=q.listed.get();return r?{games:JSON.parse(r.games),at:r.at}:{games:[],at:0}},
+    list:(games,at)=>void q.list.run(JSON.stringify(games),at),
     close:()=>db.close()
   }
 }
